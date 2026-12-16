@@ -29,7 +29,18 @@ def format_row(position: int, asteroid: Asteroid) -> str:
 
 
 def format_radar(asteroids: list[Asteroid]) -> str:
-    lines = [format_header()]
-    for position, asteroid in enumerate(asteroids, start=1):
-        lines.append(format_row(position, asteroid))
-    return "\n".join(lines)
+    rows = [
+        format_row(position, asteroid)
+        for position, asteroid in enumerate(asteroids, start=1)
+    ]
+    return "\n".join([format_header()] + rows)
+
+
+def format_summary(hazardous_count: int, size_classes: set[str]) -> str:
+    sizes = ", ".join(sorted(size_classes))
+    return f"Hazardous: {hazardous_count} | Sizes: {sizes}"
+
+
+def format_arrivals(arrival_hours: dict[str, float]) -> str:
+    lines = [f"{name}: {hours:,.1f} h" for name, hours in arrival_hours.items()]
+    return "\n".join(["Time to arrival"] + lines)
