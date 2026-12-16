@@ -16,3 +16,32 @@ This project follows the formato-estudio workflow. Load the `formato-estudio` sk
 - HTTP client: httpx, added in block 5 to call the NASA NeoWs API.
 - Build: none, since this is a CLI that is not compiled. CI runs lint, type checking and tests.
 - Structure: `main.py` at the root is the entry point; the game lives in the `planetary_defense/` package, tests in `tests/`.
+
+## Code design
+
+These rules apply from block 1 on, to every block and every review.
+
+- Modular from the start: each module has one responsibility. New code goes in the module that owns that responsibility, or in a new one; never pile logic into `main.py`.
+- `main.py` only wires the pieces together and starts the game.
+- Keep calculations, terminal output and input, and external access (network, files) in separate modules. Calculations return values; they never print.
+- Clean code: descriptive names, small functions that do one thing, no magic numbers (use named constants), no duplicated logic, no commented-out code.
+- SOLID, introduced as the syllabus reaches it:
+  - Single responsibility: from block 1, in functions and modules.
+  - Open/closed and Liskov substitution: block 3, when a new defense is added without changing existing code and any defense can replace another.
+  - Interface segregation and dependency inversion: block 5, when the game depends on a small `Protocol` instead of the NASA client.
+- No abstractions without a current need: add a class, layer or pattern only when the code in front of us requires it.
+- When teaching a sub-block, say in one line which module the code belongs to and why.
+
+### Planned modules
+
+| Module | Responsibility | Block |
+| --- | --- | --- |
+| `sample_data.py` | Example asteroids | 1 |
+| `radar.py` | Filter and summarize asteroids | 1 |
+| `display.py` | Turn data into terminal text | 1 |
+| `asteroid.py` | The `Asteroid` class | 2 |
+| `defenses.py` | Abstract defense and its variants | 3 |
+| `base.py` | Budget, defenses and turn rules | 4 |
+| `exceptions.py` | The game's own errors | 4 |
+| `nasa.py` | NASA API client | 5 |
+| `storage.py` | Save and load the game | 6 |
