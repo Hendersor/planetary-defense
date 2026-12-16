@@ -1,18 +1,38 @@
-# Study project template
+# Planetary Defense
 
-Base template for study projects. Each new project is created from this repository.
+A turn-based strategy game for the terminal. Real asteroids that pass near Earth today become incoming threats, and you decide which defenses to launch with a limited budget.
 
-## What it includes
+The project is in progress: for now, the program only prints a welcome message.
 
-- `CLAUDE.md` with the project context placeholders.
-- `.githooks/` with a commit-msg hook that enforces Conventional Commits and clean commit messages.
-- `.github/workflows/ci.yml` with the base pipeline (level 1).
-- `.github/pull_request_template.md`.
+## Stack
 
-## After creating a project from this template
+- Python 3.14
+- [uv](https://docs.astral.sh/uv/) for the virtual environment and dependencies
+- [pytest](https://docs.pytest.org/) for tests
+- [Ruff](https://docs.astral.sh/ruff/) for lint and formatting
+- [mypy](https://mypy.readthedocs.io/) for type checking
 
-Activate the local hook in the new clone:
+## Getting started
 
-```
-git config core.hooksPath .githooks
-```
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. Install the dependencies. uv creates `.venv` and installs the right Python version if needed:
+
+   ```
+   uv sync
+   ```
+
+3. Activate the local commit-msg hook:
+
+   ```
+   git config core.hooksPath .githooks
+   ```
+
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Run the game | `uv run main.py` |
+| Run the tests | `uv run pytest` |
+| Lint | `uv run ruff check .` |
+| Format | `uv run ruff format .` |
+| Check types | `uv run mypy` |
