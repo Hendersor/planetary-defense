@@ -1,5 +1,5 @@
 from planetary_defense.asteroid import Asteroid
-from planetary_defense.display import format_radar, format_row
+from planetary_defense.display import format_alert, format_radar, format_row
 
 TEST_ASTEROID: Asteroid = {
     "name": "Test Rock",
@@ -21,3 +21,11 @@ def test_format_radar_numbers_the_rows_from_one() -> None:
     assert len(lines) == 3
     assert lines[1].split()[0] == "1"
     assert lines[2].split()[0] == "2"
+
+
+def test_format_alert_shows_the_next_arrival() -> None:
+    assert format_alert(1, 42.86) == "Urgent: 1 | Next arrival: 42.9 h"
+
+
+def test_format_alert_without_asteroids() -> None:
+    assert format_alert(0, None) == "No incoming asteroids"

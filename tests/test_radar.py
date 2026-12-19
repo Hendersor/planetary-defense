@@ -1,7 +1,9 @@
 from planetary_defense.asteroid import Asteroid
 from planetary_defense.radar import (
     find_hazardous,
+    find_next_arrival_hours,
     find_size_classes,
+    find_urgent,
     map_arrival_hours,
 )
 
@@ -34,3 +36,17 @@ def test_map_arrival_hours_uses_distance_and_speed() -> None:
         "Big Rock": 2.0,
         "Small Rock": 1.0,
     }
+
+
+def test_find_urgent_keeps_only_asteroids_arriving_soon() -> None:
+    far_rock: Asteroid = {**BIG_ROCK, "miss_distance_km": 36_000_000}
+
+    assert find_urgent([far_rock, SMALL_ROCK]) == [SMALL_ROCK]
+
+
+def test_find_next_arrival_hours_returns_the_soonest() -> None:
+    assert find_next_arrival_hours([BIG_ROCK, SMALL_ROCK]) == 1.0
+
+
+def test_find_next_arrival_hours_without_asteroids_is_none() -> None:
+    assert find_next_arrival_hours([]) is None

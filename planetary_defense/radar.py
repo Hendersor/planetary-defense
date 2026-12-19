@@ -3,6 +3,7 @@ from planetary_defense.asteroid import Asteroid
 LARGE_DIAMETER_M = 140
 MEDIUM_DIAMETER_M = 25
 SECONDS_PER_HOUR = 3600
+URGENT_HOURS = 72
 
 
 def find_hazardous(asteroids: list[Asteroid]) -> list[Asteroid]:
@@ -30,3 +31,15 @@ def map_arrival_hours(asteroids: list[Asteroid]) -> dict[str, float]:
     return {
         asteroid["name"]: calculate_arrival_hours(asteroid) for asteroid in asteroids
     }
+
+
+def is_urgent(asteroid: Asteroid) -> bool:
+    return calculate_arrival_hours(asteroid) <= URGENT_HOURS
+
+
+def find_urgent(asteroids: list[Asteroid]) -> list[Asteroid]:
+    return list(filter(is_urgent, asteroids))
+
+
+def find_next_arrival_hours(asteroids: list[Asteroid]) -> float | None:
+    return min(map(calculate_arrival_hours, asteroids), default=None)

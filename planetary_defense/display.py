@@ -44,3 +44,9 @@ def format_summary(hazardous_count: int, size_classes: set[str]) -> str:
 def format_arrivals(arrival_hours: dict[str, float]) -> str:
     lines = [f"{name}: {hours:,.1f} h" for name, hours in arrival_hours.items()]
     return "\n".join(["Time to arrival"] + lines)
+
+
+def format_alert(urgent_count: int, next_arrival_hours: float | None) -> str:
+    if next_arrival_hours is None:
+        return "No incoming asteroids"
+    return f"Urgent: {urgent_count} | Next arrival: {next_arrival_hours:,.1f} h"
