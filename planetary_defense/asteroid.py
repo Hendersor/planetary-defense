@@ -1,4 +1,6 @@
-from typing import TypedDict
+from typing import Literal, TypedDict
+
+type SizeClass = Literal["small", "medium", "large"]
 
 
 class Asteroid(TypedDict):

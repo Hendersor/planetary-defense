@@ -1,4 +1,4 @@
-from planetary_defense.asteroid import Asteroid
+from planetary_defense.asteroid import Asteroid, SizeClass
 
 LARGE_DIAMETER_M = 140
 MEDIUM_DIAMETER_M = 25
@@ -10,7 +10,7 @@ def find_hazardous(asteroids: list[Asteroid]) -> list[Asteroid]:
     return [asteroid for asteroid in asteroids if asteroid["is_hazardous"]]
 
 
-def classify_size(diameter_m: float) -> str:
+def classify_size(diameter_m: float) -> SizeClass:
     if diameter_m >= LARGE_DIAMETER_M:
         return "large"
     if diameter_m >= MEDIUM_DIAMETER_M:
@@ -18,7 +18,7 @@ def classify_size(diameter_m: float) -> str:
     return "small"
 
 
-def find_size_classes(asteroids: list[Asteroid]) -> set[str]:
+def find_size_classes(asteroids: list[Asteroid]) -> set[SizeClass]:
     return {classify_size(asteroid["diameter_m"]) for asteroid in asteroids}
 
 

@@ -1,4 +1,4 @@
-from planetary_defense.asteroid import Asteroid
+from planetary_defense.asteroid import Asteroid, SizeClass
 
 POSITION_WIDTH = 3
 NAME_WIDTH = 16
@@ -36,7 +36,7 @@ def format_radar(asteroids: list[Asteroid]) -> str:
     return "\n".join([format_header()] + rows)
 
 
-def format_summary(hazardous_count: int, size_classes: set[str]) -> str:
+def format_summary(hazardous_count: int, size_classes: set[SizeClass]) -> str:
     sizes = ", ".join(sorted(size_classes))
     return f"Hazardous: {hazardous_count} | Sizes: {sizes}"
 

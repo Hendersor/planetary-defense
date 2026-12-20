@@ -1,5 +1,6 @@
 from planetary_defense.asteroid import Asteroid
 from planetary_defense.radar import (
+    classify_size,
     find_hazardous,
     find_next_arrival_hours,
     find_size_classes,
@@ -25,6 +26,13 @@ SMALL_ROCK: Asteroid = {
 
 def test_find_hazardous_keeps_only_dangerous_asteroids() -> None:
     assert find_hazardous([BIG_ROCK, SMALL_ROCK]) == [BIG_ROCK]
+
+
+def test_classify_size_at_the_limits() -> None:
+    assert classify_size(24.9) == "small"
+    assert classify_size(25) == "medium"
+    assert classify_size(139.9) == "medium"
+    assert classify_size(140) == "large"
 
 
 def test_find_size_classes_has_no_duplicates() -> None:

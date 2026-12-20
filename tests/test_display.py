@@ -1,5 +1,11 @@
 from planetary_defense.asteroid import Asteroid
-from planetary_defense.display import format_alert, format_radar, format_row
+from planetary_defense.display import (
+    format_alert,
+    format_arrivals,
+    format_radar,
+    format_row,
+    format_summary,
+)
 
 TEST_ASTEROID: Asteroid = {
     "name": "Test Rock",
@@ -29,3 +35,13 @@ def test_format_alert_shows_the_next_arrival() -> None:
 
 def test_format_alert_without_asteroids() -> None:
     assert format_alert(0, None) == "No incoming asteroids"
+
+
+def test_format_summary_sorts_the_sizes() -> None:
+    assert format_summary(2, {"small", "large"}) == "Hazardous: 2 | Sizes: large, small"
+
+
+def test_format_arrivals_shows_one_line_per_asteroid() -> None:
+    result = format_arrivals({"Big Rock": 1234.56, "Small Rock": 1.0})
+
+    assert result == "Time to arrival\nBig Rock: 1,234.6 h\nSmall Rock: 1.0 h"
