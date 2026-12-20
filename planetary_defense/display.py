@@ -17,13 +17,13 @@ def format_header() -> str:
 
 
 def format_row(position: int, asteroid: Asteroid) -> str:
-    hazard = "YES" if asteroid["is_hazardous"] else "no"
+    hazard = "YES" if asteroid.is_hazardous else "no"
     return (
         f"{position:>{POSITION_WIDTH}}  "
-        f"{asteroid['name']:<{NAME_WIDTH}}"
-        f"{asteroid['diameter_m']:>{NUMBER_WIDTH}.1f}"
-        f"{asteroid['speed_km_s']:>{NUMBER_WIDTH}.1f}"
-        f"{asteroid['miss_distance_km']:>{NUMBER_WIDTH},.0f}"
+        f"{asteroid.name:<{NAME_WIDTH}}"
+        f"{asteroid.diameter_m:>{NUMBER_WIDTH}.1f}"
+        f"{asteroid.speed_km_s:>{NUMBER_WIDTH}.1f}"
+        f"{asteroid.miss_distance_km:>{NUMBER_WIDTH},.0f}"
         f"  {hazard}"
     )
 

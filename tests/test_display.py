@@ -7,13 +7,13 @@ from planetary_defense.display import (
     format_summary,
 )
 
-TEST_ASTEROID: Asteroid = {
-    "name": "Test Rock",
-    "diameter_m": 50.0,
-    "speed_km_s": 10.0,
-    "miss_distance_km": 1_000_000,
-    "is_hazardous": False,
-}
+TEST_ASTEROID = Asteroid(
+    name="Test Rock",
+    diameter_m=50.0,
+    speed_km_s=10.0,
+    miss_distance_km=1_000_000,
+    is_hazardous=False,
+)
 
 
 def test_format_row_formats_the_number() -> None:
