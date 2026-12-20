@@ -17,3 +17,6 @@ class Asteroid:
         self.speed_km_s = speed_km_s
         self.miss_distance_km = miss_distance_km
         self.is_hazardous = is_hazardous
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.diameter_m:,.1f} m at {self.speed_km_s:.1f} km/s)"

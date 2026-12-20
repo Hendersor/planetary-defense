@@ -50,3 +50,8 @@ def format_alert(urgent_count: int, next_arrival_hours: float | None) -> str:
     if next_arrival_hours is None:
         return "No incoming asteroids"
     return f"Urgent: {urgent_count} | Next arrival: {next_arrival_hours:,.1f} h"
+
+
+def format_threats(asteroids: list[Asteroid]) -> str:
+    lines = [f"- {asteroid}" for asteroid in asteroids]
+    return "\n".join(["Threats"] + lines)
