@@ -58,6 +58,18 @@ def test_find_urgent_keeps_only_asteroids_arriving_soon() -> None:
     assert find_urgent([far_rock, SMALL_ROCK]) == [SMALL_ROCK]
 
 
+def test_find_urgent_includes_an_asteroid_arriving_at_the_limit() -> None:
+    at_the_limit = Asteroid(
+        name="Limit Rock",
+        diameter_m=50.0,
+        speed_km_s=1.0,
+        miss_distance_km=72 * 3600,
+        is_hazardous=False,
+    )
+
+    assert find_urgent([at_the_limit]) == [at_the_limit]
+
+
 def test_find_next_arrival_hours_returns_the_soonest() -> None:
     assert find_next_arrival_hours([BIG_ROCK, SMALL_ROCK]) == 1.0
 
