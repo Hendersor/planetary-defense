@@ -1,5 +1,6 @@
-from planetary_defense.asteroid import Asteroid
+from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
 from planetary_defense.radar import (
+    URGENT_HOURS,
     classify_size,
     find_hazardous,
     find_next_arrival_hours,
@@ -63,7 +64,7 @@ def test_find_urgent_includes_an_asteroid_arriving_at_the_limit() -> None:
         name="Limit Rock",
         diameter_m=50.0,
         speed_km_s=1.0,
-        miss_distance_km=72 * 3600,
+        miss_distance_km=URGENT_HOURS * SECONDS_PER_HOUR,
         is_hazardous=False,
     )
 
