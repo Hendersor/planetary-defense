@@ -1,5 +1,6 @@
-from planetary_defense.asteroid import Asteroid
+from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
 from planetary_defense.radar import (
+    URGENT_HOURS,
     classify_size,
     find_hazardous,
     find_next_arrival_hours,
@@ -8,20 +9,20 @@ from planetary_defense.radar import (
     map_arrival_hours,
 )
 
-BIG_ROCK: Asteroid = {
-    "name": "Big Rock",
-    "diameter_m": 300.0,
-    "speed_km_s": 10.0,
-    "miss_distance_km": 72_000,
-    "is_hazardous": True,
-}
-SMALL_ROCK: Asteroid = {
-    "name": "Small Rock",
-    "diameter_m": 5.0,
-    "speed_km_s": 10.0,
-    "miss_distance_km": 36_000,
-    "is_hazardous": False,
-}
+BIG_ROCK = Asteroid(
+    name="Big Rock",
+    diameter_m=300.0,
+    speed_km_s=10.0,
+    miss_distance_km=72_000,
+    is_hazardous=True,
+)
+SMALL_ROCK = Asteroid(
+    name="Small Rock",
+    diameter_m=5.0,
+    speed_km_s=10.0,
+    miss_distance_km=36_000,
+    is_hazardous=False,
+)
 
 
 def test_find_hazardous_keeps_only_dangerous_asteroids() -> None:
@@ -47,9 +48,27 @@ def test_map_arrival_hours_uses_distance_and_speed() -> None:
 
 
 def test_find_urgent_keeps_only_asteroids_arriving_soon() -> None:
-    far_rock: Asteroid = {**BIG_ROCK, "miss_distance_km": 36_000_000}
+    far_rock = Asteroid(
+        name="Far Rock",
+        diameter_m=300.0,
+        speed_km_s=10.0,
+        miss_distance_km=36_000_000,
+        is_hazardous=True,
+    )
 
     assert find_urgent([far_rock, SMALL_ROCK]) == [SMALL_ROCK]
+
+
+def test_find_urgent_includes_an_asteroid_arriving_at_the_limit() -> None:
+    at_the_limit = Asteroid(
+        name="Limit Rock",
+        diameter_m=50.0,
+        speed_km_s=1.0,
+        miss_distance_km=URGENT_HOURS * SECONDS_PER_HOUR,
+        is_hazardous=False,
+    )
+
+    assert find_urgent([at_the_limit]) == [at_the_limit]
 
 
 def test_find_next_arrival_hours_returns_the_soonest() -> None:

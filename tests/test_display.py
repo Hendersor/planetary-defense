@@ -5,15 +5,16 @@ from planetary_defense.display import (
     format_radar,
     format_row,
     format_summary,
+    format_threats,
 )
 
-TEST_ASTEROID: Asteroid = {
-    "name": "Test Rock",
-    "diameter_m": 50.0,
-    "speed_km_s": 10.0,
-    "miss_distance_km": 1_000_000,
-    "is_hazardous": False,
-}
+TEST_ASTEROID = Asteroid(
+    name="Test Rock",
+    diameter_m=50.0,
+    speed_km_s=10.0,
+    miss_distance_km=1_000_000,
+    is_hazardous=False,
+)
 
 
 def test_format_row_formats_the_number() -> None:
@@ -45,3 +46,13 @@ def test_format_arrivals_shows_one_line_per_asteroid() -> None:
     result = format_arrivals({"Big Rock": 1234.56, "Small Rock": 1.0})
 
     assert result == "Time to arrival\nBig Rock: 1,234.6 h\nSmall Rock: 1.0 h"
+
+
+def test_format_threats_lists_each_asteroid() -> None:
+    result = format_threats([TEST_ASTEROID])
+
+    assert result == "Threats\n- Test Rock (50.0 m at 10.0 km/s)"
+
+
+def test_format_threats_without_asteroids_shows_only_the_title() -> None:
+    assert format_threats([]) == "Threats"

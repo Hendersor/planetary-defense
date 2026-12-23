@@ -3,6 +3,7 @@ from planetary_defense.display import (
     format_arrivals,
     format_radar,
     format_summary,
+    format_threats,
 )
 from planetary_defense.radar import (
     find_hazardous,
@@ -26,6 +27,7 @@ def main() -> None:
     print(format_summary(len(hazardous), size_classes))
     print(format_alert(len(urgent), next_arrival_hours))
     print(format_arrivals(arrival_hours))
+    print(format_threats(hazardous))
 
 
 if __name__ == "__main__":

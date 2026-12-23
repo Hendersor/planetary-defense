@@ -17,13 +17,13 @@ def format_header() -> str:
 
 
 def format_row(position: int, asteroid: Asteroid) -> str:
-    hazard = "YES" if asteroid["is_hazardous"] else "no"
+    hazard = "YES" if asteroid.is_hazardous else "no"
     return (
         f"{position:>{POSITION_WIDTH}}  "
-        f"{asteroid['name']:<{NAME_WIDTH}}"
-        f"{asteroid['diameter_m']:>{NUMBER_WIDTH}.1f}"
-        f"{asteroid['speed_km_s']:>{NUMBER_WIDTH}.1f}"
-        f"{asteroid['miss_distance_km']:>{NUMBER_WIDTH},.0f}"
+        f"{asteroid.name:<{NAME_WIDTH}}"
+        f"{asteroid.diameter_m:>{NUMBER_WIDTH}.1f}"
+        f"{asteroid.speed_km_s:>{NUMBER_WIDTH}.1f}"
+        f"{asteroid.miss_distance_km:>{NUMBER_WIDTH},.0f}"
         f"  {hazard}"
     )
 
@@ -50,3 +50,8 @@ def format_alert(urgent_count: int, next_arrival_hours: float | None) -> str:
     if next_arrival_hours is None:
         return "No incoming asteroids"
     return f"Urgent: {urgent_count} | Next arrival: {next_arrival_hours:,.1f} h"
+
+
+def format_threats(asteroids: list[Asteroid]) -> str:
+    lines = [f"- {asteroid}" for asteroid in asteroids]
+    return "\n".join(["Threats"] + lines)
