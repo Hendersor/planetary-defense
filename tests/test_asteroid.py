@@ -1,6 +1,14 @@
 import pytest
 
-from planetary_defense.asteroid import Asteroid
+from planetary_defense.asteroid import Asteroid, AsteroidData
+
+PEBBLE_DATA: AsteroidData = {
+    "name": "Pebble",
+    "diameter_m": 12.4,
+    "speed_km_s": 8.1,
+    "miss_distance_km": 1_250_000,
+    "is_hazardous": False,
+}
 
 
 def make_asteroid(speed_km_s: float, miss_distance_km: float = 72_000) -> Asteroid:
@@ -31,6 +39,17 @@ def test_speed_must_be_positive(speed_km_s: float) -> None:
         make_asteroid(speed_km_s=speed_km_s)
 
 
+def test_distance_cannot_be_negative() -> None:
+    with pytest.raises(ValueError, match="Distance cannot be negative"):
+        make_asteroid(speed_km_s=10.0, miss_distance_km=-1.0)
+
+
+def test_zero_distance_means_arrival_now() -> None:
+    asteroid = make_asteroid(speed_km_s=10.0, miss_distance_km=0)
+
+    assert asteroid.arrival_hours == 0
+
+
 @pytest.mark.parametrize(
     "attribute", ["speed_km_s", "miss_distance_km", "arrival_hours"]
 )
@@ -39,3 +58,18 @@ def test_values_behind_arrival_hours_are_read_only(attribute: str) -> None:
 
     with pytest.raises(AttributeError):
         setattr(asteroid, attribute, 0)
+
+
+def test_from_dict_copies_every_field() -> None:
+    asteroid = Asteroid.from_dict(PEBBLE_DATA)
+
+    assert asteroid.name == "Pebble"
+    assert asteroid.diameter_m == 12.4
+    assert asteroid.speed_km_s == 8.1
+    assert asteroid.miss_distance_km == 1_250_000
+    assert asteroid.is_hazardous is False
+
+
+def test_from_dict_applies_the_same_validation() -> None:
+    with pytest.raises(ValueError, match="Speed must be positive"):
+        Asteroid.from_dict({**PEBBLE_DATA, "speed_km_s": 0})
