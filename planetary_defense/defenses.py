@@ -13,14 +13,18 @@ class Defense(ABC):
         self.name = name
         self.cost = cost
 
+    @staticmethod
+    def _require_positive(label: str, value: float) -> None:
+        if value <= 0:
+            raise ValueError(f"{label} must be positive, got {value}")
+
     @abstractmethod
     def success_chance(self, asteroid: Asteroid) -> float: ...
 
 
 class Missile(Defense):
     def __init__(self, name: str, cost: int, max_diameter_m: float) -> None:
-        if max_diameter_m <= 0:
-            raise ValueError(f"Max diameter must be positive, got {max_diameter_m}")
+        self._require_positive("Max diameter", max_diameter_m)
         super().__init__(name, cost)
         self.max_diameter_m = max_diameter_m
 
@@ -32,8 +36,7 @@ class Missile(Defense):
 
 class Laser(Defense):
     def __init__(self, name: str, cost: int, hours_needed: float) -> None:
-        if hours_needed <= 0:
-            raise ValueError(f"Hours needed must be positive, got {hours_needed}")
+        self._require_positive("Hours needed", hours_needed)
         super().__init__(name, cost)
         self.hours_needed = hours_needed
 
@@ -43,8 +46,7 @@ class Laser(Defense):
 
 class Impactor(Defense):
     def __init__(self, name: str, cost: int, max_speed_km_s: float) -> None:
-        if max_speed_km_s <= 0:
-            raise ValueError(f"Max speed must be positive, got {max_speed_km_s}")
+        self._require_positive("Max speed", max_speed_km_s)
         super().__init__(name, cost)
         self.max_speed_km_s = max_speed_km_s
 

@@ -47,6 +47,12 @@ def test_missile_is_a_defense_with_name_and_cost() -> None:
     assert missile.cost == 100
 
 
+def test_defense_can_be_free() -> None:
+    missile = Missile(name="Spare", cost=0, max_diameter_m=50)
+
+    assert missile.cost == 0
+
+
 def test_missile_validates_cost_through_the_parent() -> None:
     with pytest.raises(ValueError, match="Cost cannot be negative"):
         Missile(name="Broken", cost=-1, max_diameter_m=50)
