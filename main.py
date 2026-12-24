@@ -1,6 +1,7 @@
 from planetary_defense.display import (
     format_alert,
     format_arrivals,
+    format_defense_options,
     format_radar,
     format_summary,
     format_threats,
@@ -12,7 +13,7 @@ from planetary_defense.radar import (
     find_urgent,
     map_arrival_hours,
 )
-from planetary_defense.sample_data import SAMPLE_ASTEROIDS
+from planetary_defense.sample_data import SAMPLE_ASTEROIDS, SAMPLE_DEFENSES
 
 
 def main() -> None:
@@ -28,6 +29,7 @@ def main() -> None:
     print(format_alert(len(urgent), next_arrival_hours))
     print(format_arrivals(arrival_hours))
     print(format_threats(hazardous))
+    print(format_defense_options(hazardous, SAMPLE_DEFENSES))
 
 
 if __name__ == "__main__":
