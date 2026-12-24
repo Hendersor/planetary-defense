@@ -1,5 +1,5 @@
 from planetary_defense.asteroid import Asteroid
-from planetary_defense.defenses import Laser, Missile
+from planetary_defense.defenses import Defense, Laser, Missile
 from planetary_defense.display import (
     format_alert,
     format_arrivals,
@@ -61,6 +61,12 @@ def test_format_threats_lists_each_asteroid() -> None:
 
 def test_format_threats_without_asteroids_shows_only_the_title() -> None:
     assert format_threats([]) == "Threats"
+
+
+def test_format_defense_options_without_asteroids_shows_only_the_title() -> None:
+    defenses: list[Defense] = [Missile(name="Hawk", cost=100, max_diameter_m=50)]
+
+    assert format_defense_options([], defenses) == "Defense options"
 
 
 def test_format_defense_line_shows_each_defense_as_a_percentage() -> None:
