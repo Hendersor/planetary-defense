@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from planetary_defense.asteroid import Asteroid
+from planetary_defense.validation import require_non_negative, require_positive
 
 MISSILE_BASE_CHANCE = 0.9
 MAX_CHANCE = 1.0
@@ -8,15 +9,9 @@ MAX_CHANCE = 1.0
 
 class Defense(ABC):
     def __init__(self, name: str, cost: int) -> None:
-        if cost < 0:
-            raise ValueError(f"Cost cannot be negative, got {cost}")
+        require_non_negative("Cost", cost)
         self.name = name
         self.cost = cost
-
-    @staticmethod
-    def _require_positive(label: str, value: float) -> None:
-        if value <= 0:
-            raise ValueError(f"{label} must be positive, got {value}")
 
     @abstractmethod
     def success_chance(self, asteroid: Asteroid) -> float: ...
@@ -24,7 +19,7 @@ class Defense(ABC):
 
 class Missile(Defense):
     def __init__(self, name: str, cost: int, max_diameter_m: float) -> None:
-        self._require_positive("Max diameter", max_diameter_m)
+        require_positive("Max diameter", max_diameter_m)
         super().__init__(name, cost)
         self.max_diameter_m = max_diameter_m
 
@@ -36,7 +31,7 @@ class Missile(Defense):
 
 class Laser(Defense):
     def __init__(self, name: str, cost: int, hours_needed: float) -> None:
-        self._require_positive("Hours needed", hours_needed)
+        require_positive("Hours needed", hours_needed)
         super().__init__(name, cost)
         self.hours_needed = hours_needed
 
@@ -46,7 +41,7 @@ class Laser(Defense):
 
 class Impactor(Defense):
     def __init__(self, name: str, cost: int, max_speed_km_s: float) -> None:
-        self._require_positive("Max speed", max_speed_km_s)
+        require_positive("Max speed", max_speed_km_s)
         super().__init__(name, cost)
         self.max_speed_km_s = max_speed_km_s
 
