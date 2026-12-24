@@ -2,7 +2,7 @@
 
 A turn-based strategy game for the terminal. Real asteroids that pass near Earth today become incoming threats, and you decide which defenses to launch with a limited budget.
 
-The project is in progress: for now, the program shows a radar with sample asteroids, how many are hazardous or urgent, and when each one arrives.
+The project is in progress: for now, the program shows a radar with sample asteroids, how many are hazardous or urgent, and when each one arrives. For each hazardous asteroid it lists the available defenses (missiles, a laser and an impactor) with their chance of success.
 
 ## Stack
 
