@@ -1,18 +1,20 @@
+from abc import ABC, abstractmethod
+
 from planetary_defense.asteroid import Asteroid
 
 MISSILE_BASE_CHANCE = 0.9
 MAX_CHANCE = 1.0
 
 
-class Defense:
+class Defense(ABC):
     def __init__(self, name: str, cost: int) -> None:
         if cost < 0:
             raise ValueError(f"Cost cannot be negative, got {cost}")
         self.name = name
         self.cost = cost
 
-    def success_chance(self, asteroid: Asteroid) -> float:
-        raise NotImplementedError
+    @abstractmethod
+    def success_chance(self, asteroid: Asteroid) -> float: ...
 
 
 class Missile(Defense):
@@ -37,3 +39,14 @@ class Laser(Defense):
 
     def success_chance(self, asteroid: Asteroid) -> float:
         return min(asteroid.arrival_hours / self.hours_needed, MAX_CHANCE)
+
+
+class Impactor(Defense):
+    def __init__(self, name: str, cost: int, max_speed_km_s: float) -> None:
+        if max_speed_km_s <= 0:
+            raise ValueError(f"Max speed must be positive, got {max_speed_km_s}")
+        super().__init__(name, cost)
+        self.max_speed_km_s = max_speed_km_s
+
+    def success_chance(self, asteroid: Asteroid) -> float:
+        return min(self.max_speed_km_s / asteroid.speed_km_s, MAX_CHANCE)
