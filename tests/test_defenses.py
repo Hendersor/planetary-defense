@@ -1,15 +1,17 @@
 import pytest
 
-from planetary_defense.asteroid import Asteroid
-from planetary_defense.defenses import MISSILE_BASE_CHANCE, Defense, Missile
+from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
+from planetary_defense.defenses import MISSILE_BASE_CHANCE, Defense, Laser, Missile
+
+SPEED_KM_S = 1.0
 
 
-def make_asteroid(diameter_m: float) -> Asteroid:
+def make_asteroid(diameter_m: float = 50.0, arrival_hours: float = 100.0) -> Asteroid:
     return Asteroid(
         name="Test Rock",
         diameter_m=diameter_m,
-        speed_km_s=10.0,
-        miss_distance_km=1_000_000,
+        speed_km_s=SPEED_KM_S,
+        miss_distance_km=arrival_hours * SPEED_KM_S * SECONDS_PER_HOUR,
         is_hazardous=True,
     )
 
@@ -50,3 +52,39 @@ def test_missile_chance_drops_with_bigger_asteroids() -> None:
     chance = missile.success_chance(make_asteroid(diameter_m=100))
 
     assert chance == pytest.approx(MISSILE_BASE_CHANCE / 2)
+
+
+def test_base_defense_cannot_answer_the_chance() -> None:
+    with pytest.raises(NotImplementedError):
+        Defense(name="Generic", cost=10).success_chance(make_asteroid())
+
+
+@pytest.mark.parametrize("hours_needed", [0, -5.0])
+def test_laser_hours_needed_must_be_positive(hours_needed: float) -> None:
+    with pytest.raises(ValueError, match="Hours needed must be positive"):
+        Laser(name="Broken", cost=200, hours_needed=hours_needed)
+
+
+def test_laser_chance_grows_with_time() -> None:
+    laser = Laser(name="Ray", cost=200, hours_needed=300)
+
+    chance = laser.success_chance(make_asteroid(arrival_hours=150))
+
+    assert chance == pytest.approx(0.5)
+
+
+def test_laser_chance_never_goes_above_one() -> None:
+    laser = Laser(name="Ray", cost=200, hours_needed=300)
+
+    assert laser.success_chance(make_asteroid(arrival_hours=600)) == 1.0
+
+
+def test_every_defense_answers_the_same_question() -> None:
+    defenses: list[Defense] = [
+        Missile(name="Hawk", cost=100, max_diameter_m=50),
+        Laser(name="Ray", cost=200, hours_needed=300),
+    ]
+
+    chances = [defense.success_chance(make_asteroid()) for defense in defenses]
+
+    assert chances == [pytest.approx(MISSILE_BASE_CHANCE), pytest.approx(1 / 3)]

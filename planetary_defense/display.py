@@ -1,5 +1,5 @@
 from planetary_defense.asteroid import Asteroid, SizeClass
-from planetary_defense.defenses import Missile
+from planetary_defense.defenses import Defense
 
 POSITION_WIDTH = 3
 NAME_WIDTH = 16
@@ -58,13 +58,13 @@ def format_threats(asteroids: list[Asteroid]) -> str:
     return "\n".join(["Threats"] + lines)
 
 
-def format_defense_line(asteroid: Asteroid, defenses: list[Missile]) -> str:
+def format_defense_line(asteroid: Asteroid, defenses: list[Defense]) -> str:
     options = [
         f"{defense.name} {defense.success_chance(asteroid):.0%}" for defense in defenses
     ]
     return f"{asteroid.name}: " + " | ".join(options)
 
 
-def format_defense_options(asteroids: list[Asteroid], defenses: list[Missile]) -> str:
+def format_defense_options(asteroids: list[Asteroid], defenses: list[Defense]) -> str:
     lines = [format_defense_line(asteroid, defenses) for asteroid in asteroids]
     return "\n".join(["Defense options"] + lines)

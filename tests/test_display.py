@@ -1,5 +1,5 @@
 from planetary_defense.asteroid import Asteroid
-from planetary_defense.defenses import Missile
+from planetary_defense.defenses import Laser, Missile
 from planetary_defense.display import (
     format_alert,
     format_arrivals,
@@ -81,3 +81,11 @@ def test_format_defense_options_shows_one_line_per_asteroid() -> None:
     result = format_defense_options([TEST_ASTEROID, TEST_ASTEROID], [HAWK])
 
     assert result == "Defense options\nTest Rock: Hawk 90%\nTest Rock: Hawk 90%"
+
+
+def test_format_defense_line_mixes_different_defenses() -> None:
+    ray = Laser(name="Ray", cost=200, hours_needed=TEST_ASTEROID.arrival_hours * 2)
+
+    result = format_defense_line(TEST_ASTEROID, [HAWK, ray])
+
+    assert result == "Test Rock: Hawk 90% | Ray 50%"

@@ -1,6 +1,7 @@
 from planetary_defense.asteroid import Asteroid
 
 MISSILE_BASE_CHANCE = 0.9
+MAX_CHANCE = 1.0
 
 
 class Defense:
@@ -9,6 +10,9 @@ class Defense:
             raise ValueError(f"Cost cannot be negative, got {cost}")
         self.name = name
         self.cost = cost
+
+    def success_chance(self, asteroid: Asteroid) -> float:
+        raise NotImplementedError
 
 
 class Missile(Defense):
@@ -22,3 +26,14 @@ class Missile(Defense):
         if asteroid.diameter_m <= self.max_diameter_m:
             return MISSILE_BASE_CHANCE
         return MISSILE_BASE_CHANCE * self.max_diameter_m / asteroid.diameter_m
+
+
+class Laser(Defense):
+    def __init__(self, name: str, cost: int, hours_needed: float) -> None:
+        if hours_needed <= 0:
+            raise ValueError(f"Hours needed must be positive, got {hours_needed}")
+        super().__init__(name, cost)
+        self.hours_needed = hours_needed
+
+    def success_chance(self, asteroid: Asteroid) -> float:
+        return min(asteroid.arrival_hours / self.hours_needed, MAX_CHANCE)
