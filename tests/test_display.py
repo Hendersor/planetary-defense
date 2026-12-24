@@ -1,7 +1,10 @@
 from planetary_defense.asteroid import Asteroid
+from planetary_defense.defenses import Defense, Laser, Missile
 from planetary_defense.display import (
     format_alert,
     format_arrivals,
+    format_defense_line,
+    format_defense_options,
     format_radar,
     format_row,
     format_summary,
@@ -15,6 +18,8 @@ TEST_ASTEROID = Asteroid(
     miss_distance_km=1_000_000,
     is_hazardous=False,
 )
+HAWK = Missile(name="Hawk", cost=100, max_diameter_m=50)
+TITAN = Missile(name="Titan", cost=300, max_diameter_m=200)
 
 
 def test_format_row_formats_the_number() -> None:
@@ -56,3 +61,37 @@ def test_format_threats_lists_each_asteroid() -> None:
 
 def test_format_threats_without_asteroids_shows_only_the_title() -> None:
     assert format_threats([]) == "Threats"
+
+
+def test_format_defense_options_without_asteroids_shows_only_the_title() -> None:
+    defenses: list[Defense] = [Missile(name="Hawk", cost=100, max_diameter_m=50)]
+
+    assert format_defense_options([], defenses) == "Defense options"
+
+
+def test_format_defense_line_shows_each_defense_as_a_percentage() -> None:
+    big_rock = Asteroid(
+        name="Big Rock",
+        diameter_m=100.0,
+        speed_km_s=10.0,
+        miss_distance_km=1_000_000,
+        is_hazardous=True,
+    )
+
+    result = format_defense_line(big_rock, [HAWK, TITAN])
+
+    assert result == "Big Rock: Hawk 45% | Titan 90%"
+
+
+def test_format_defense_options_shows_one_line_per_asteroid() -> None:
+    result = format_defense_options([TEST_ASTEROID, TEST_ASTEROID], [HAWK])
+
+    assert result == "Defense options\nTest Rock: Hawk 90%\nTest Rock: Hawk 90%"
+
+
+def test_format_defense_line_mixes_different_defenses() -> None:
+    ray = Laser(name="Ray", cost=200, hours_needed=TEST_ASTEROID.arrival_hours * 2)
+
+    result = format_defense_line(TEST_ASTEROID, [HAWK, ray])
+
+    assert result == "Test Rock: Hawk 90% | Ray 50%"

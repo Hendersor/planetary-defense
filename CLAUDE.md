@@ -36,11 +36,12 @@ These rules apply from block 1 on, to every block and every review.
 
 | Module | Responsibility | Block |
 | --- | --- | --- |
-| `sample_data.py` | Example asteroids | 1 |
+| `sample_data.py` | Example asteroids and defenses | 1 |
 | `radar.py` | Filter and summarize asteroids | 1 |
 | `display.py` | Turn data into terminal text | 1 |
 | `asteroid.py` | The `Asteroid` class | 2 |
 | `defenses.py` | Abstract defense and its variants | 3 |
+| `validation.py` | Shared number rules (positive, non-negative) | 3 |
 | `base.py` | Budget, defenses and turn rules | 4 |
 | `exceptions.py` | The game's own errors | 4 |
 | `nasa.py` | NASA API client | 5 |

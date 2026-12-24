@@ -1,5 +1,7 @@
 from typing import Literal, TypedDict
 
+from planetary_defense.validation import require_non_negative, require_positive
+
 type SizeClass = Literal["small", "medium", "large"]
 
 SECONDS_PER_HOUR = 3600
@@ -22,10 +24,8 @@ class Asteroid:
         miss_distance_km: float,
         is_hazardous: bool,
     ) -> None:
-        if speed_km_s <= 0:
-            raise ValueError(f"Speed must be positive, got {speed_km_s}")
-        if miss_distance_km < 0:
-            raise ValueError(f"Distance cannot be negative, got {miss_distance_km}")
+        require_positive("Speed", speed_km_s)
+        require_non_negative("Distance", miss_distance_km)
         self.name = name
         self.diameter_m = diameter_m
         self._speed_km_s = speed_km_s
