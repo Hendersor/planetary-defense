@@ -53,6 +53,15 @@ def test_defense_can_be_free() -> None:
     assert missile.cost == 0
 
 
+def test_cost_cannot_be_changed_after_creation() -> None:
+    missile = Missile(name="Hawk", cost=100, max_diameter_m=50)
+
+    with pytest.raises(AttributeError):
+        missile.cost = -500  # type: ignore[misc]
+
+    assert missile.cost == 100
+
+
 def test_missile_validates_cost_through_the_parent() -> None:
     with pytest.raises(ValueError, match="Cost cannot be negative"):
         Missile(name="Broken", cost=-1, max_diameter_m=50)

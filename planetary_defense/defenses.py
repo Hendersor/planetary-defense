@@ -11,7 +11,11 @@ class Defense(ABC):
     def __init__(self, name: str, cost: int) -> None:
         require_non_negative("Cost", cost)
         self.name = name
-        self.cost = cost
+        self._cost = cost
+
+    @property
+    def cost(self) -> int:
+        return self._cost
 
     @abstractmethod
     def success_chance(self, asteroid: Asteroid) -> float: ...
