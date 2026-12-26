@@ -10,7 +10,7 @@ The project is in progress. The game asks NASA for the asteroids that pass near 
 - Your base starts with a budget of 600. Choose one or more defenses by number (for example `1 3`), or press Enter to launch none.
 - Each defense can be used every turn, once per turn, and is paid every time. A launch you cannot afford is refused.
 - The defenses' chances combine, and the dice decide. Stop every asteroid to win; the first one that gets through ends the game.
-- Press Ctrl+C to quit at any time. Quitting during a game saves your budget and the threats left in `savegame.json`; the next time you run the game, it offers to continue.
+- Press Ctrl+C to quit at any time. Quitting during a game saves your budget and the threats left in `savegame.json`, in the folder you run the game from; the next time you run it there, it offers to continue. Closing the window does not save, and a finished game removes the file.
 
 ## Stack
 

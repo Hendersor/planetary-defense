@@ -47,6 +47,11 @@ def store(tmp_path: Path) -> GameStore:
     return GameStore(tmp_path / "save.json")
 
 
+class SlowSource:
+    def fetch(self) -> list[Asteroid]:
+        raise KeyboardInterrupt
+
+
 def type_answers(monkeypatch: pytest.MonkeyPatch, *answers: str) -> None:
     pending: Iterator[str] = iter(answers)
     monkeypatch.setattr("builtins.input", lambda _prompt: next(pending))
@@ -194,10 +199,6 @@ def test_load_asteroids_falls_back_and_says_why(
 def test_start_quits_quietly_while_looking_for_asteroids(
     capsys: pytest.CaptureFixture[str], store: GameStore
 ) -> None:
-    class SlowSource:
-        def fetch(self) -> list[Asteroid]:
-            raise KeyboardInterrupt
-
     start(SlowSource(), FixedSource(make_asteroid()), make_arsenal(), 300, store)
 
     output = capsys.readouterr().out
@@ -337,3 +338,39 @@ def test_quitting_at_the_saved_game_question_keeps_the_save(
     start(FixedSource(), FixedSource(), make_arsenal(), 300, store)
 
     assert store.load() == SavedGame(250, [make_asteroid("Saved")])
+
+
+def test_answering_no_removes_the_saved_game_right_away(
+    monkeypatch: pytest.MonkeyPatch, store: GameStore
+) -> None:
+    store.save(SavedGame(250, [make_asteroid("Saved")]))
+    type_answers(monkeypatch, "n")
+
+    start(SlowSource(), FixedSource(), make_arsenal(), 300, store)
+
+    assert store.load() is None
+
+
+def test_a_game_without_threats_removes_the_saved_game(store: GameStore) -> None:
+    store.save(SavedGame(250, [make_asteroid("Saved")]))
+
+    play(Base(budget=300, arsenal=make_arsenal()), [], lambda: HIT_ROLL, store)
+
+    assert store.load() is None
+
+
+def test_a_save_that_cannot_be_removed_is_only_reported(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    folder = tmp_path / "save.json"
+    folder.mkdir()
+    (folder / "inside").write_text("x", encoding="utf-8")
+
+    play(
+        Base(budget=300, arsenal=make_arsenal()),
+        [],
+        lambda: HIT_ROLL,
+        GameStore(folder),
+    )
+
+    assert "The saved game could not be removed" in capsys.readouterr().out

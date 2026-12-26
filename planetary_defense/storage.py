@@ -32,8 +32,6 @@ class SavedGame:
             return NotImplemented
         return self.budget == other.budget and self.threats == other.threats
 
-    __hash__ = None  # type: ignore[assignment]
-
 
 def to_json(game: SavedGame) -> str:
     data = {

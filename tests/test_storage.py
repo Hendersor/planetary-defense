@@ -4,8 +4,10 @@ from typing import Any
 
 import pytest
 
+from planetary_defense.asteroid import AsteroidData
 from planetary_defense.exceptions import SaveFileError
 from planetary_defense.storage import (
+    ASTEROID_FIELDS,
     SAVE_VERSION,
     GameStore,
     SavedGame,
@@ -132,3 +134,7 @@ def test_store_reports_a_save_it_cannot_remove(tmp_path: Path) -> None:
 
     with pytest.raises(SaveFileError, match="could not be removed"):
         GameStore(folder).delete()
+
+
+def test_the_save_checks_every_asteroid_field() -> None:
+    assert ASTEROID_FIELDS.keys() == AsteroidData.__annotations__.keys()
