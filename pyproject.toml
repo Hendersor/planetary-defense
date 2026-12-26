@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "A terminal strategy game that defends Earth from real near-Earth asteroids"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+    "python-dotenv>=1.2.5",
+]
 
 [tool.uv]
 package = false
