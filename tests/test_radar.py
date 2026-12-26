@@ -5,6 +5,7 @@ from planetary_defense.radar import (
     find_hazardous,
     find_next_arrival_hours,
     find_size_classes,
+    find_threats,
     find_urgent,
     map_arrival_hours,
 )
@@ -77,3 +78,23 @@ def test_find_next_arrival_hours_returns_the_soonest() -> None:
 
 def test_find_next_arrival_hours_without_asteroids_is_none() -> None:
     assert find_next_arrival_hours([]) is None
+
+
+def test_find_threats_keeps_hazardous_ones_by_arrival() -> None:
+    late_rock = Asteroid(
+        name="Late Rock",
+        diameter_m=200.0,
+        speed_km_s=10.0,
+        miss_distance_km=720_000,
+        is_hazardous=True,
+    )
+
+    assert find_threats([late_rock, SMALL_ROCK, BIG_ROCK]) == [BIG_ROCK, late_rock]
+
+
+def test_find_threats_does_not_change_the_original_list() -> None:
+    asteroids = [SMALL_ROCK, BIG_ROCK]
+
+    find_threats(asteroids)
+
+    assert asteroids == [SMALL_ROCK, BIG_ROCK]
