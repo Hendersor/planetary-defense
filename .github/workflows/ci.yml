@@ -65,3 +65,28 @@ jobs:
 
       - name: Test
         run: uv run pytest
+
+  docker:
+    name: Docker compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the images
+        run: docker compose build
+
+      - name: Play against the fake NASA
+        run: |
+          set -o pipefail
+          printf '\n\n\n' | docker compose run --rm -T game | tee /tmp/game.txt
+          grep -q "2026 FA1" /tmp/game.txt
+          grep -q "Game over" /tmp/game.txt
+          if grep -q "sample asteroids" /tmp/game.txt; then
+            echo "The game did not reach the fake NASA"
+            exit 1
+          fi
+
+      - name: Stop the services
+        if: always()
+        run: docker compose down -v
