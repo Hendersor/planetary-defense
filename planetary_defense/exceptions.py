@@ -17,3 +17,7 @@ class InvalidChoiceError(GameError):
 
 class SourceUnavailableError(GameError):
     pass
+
+
+class SaveFileError(GameError):
+    pass

@@ -44,6 +44,15 @@ class Asteroid:
             is_hazardous=data["is_hazardous"],
         )
 
+    def to_dict(self) -> AsteroidData:
+        return {
+            "name": self.name,
+            "diameter_m": self.diameter_m,
+            "speed_km_s": self.speed_km_s,
+            "miss_distance_km": self.miss_distance_km,
+            "is_hazardous": self.is_hazardous,
+        }
+
     @property
     def speed_km_s(self) -> float:
         return self._speed_km_s
@@ -55,6 +64,11 @@ class Asteroid:
     @property
     def arrival_hours(self) -> float:
         return self._arrival_hours
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Asteroid):
+            return NotImplemented
+        return self.to_dict() == other.to_dict()
 
     def __str__(self) -> str:
         return f"{self.name} ({self.diameter_m:,.1f} m at {self.speed_km_s:.1f} km/s)"

@@ -59,6 +59,10 @@ def format_threats(asteroids: list[Asteroid]) -> str:
     return "\n".join(["Threats"] + lines)
 
 
+def format_threat_limit(shown: int, hazardous: int) -> str:
+    return f"Only the first {shown} of {hazardous} hazardous asteroids are in this game"
+
+
 def format_defense_line(asteroid: Asteroid, defenses: list[Defense]) -> str:
     options = [
         f"{defense.name} {defense.success_chance(asteroid):.0%}" for defense in defenses
@@ -84,6 +88,10 @@ def format_menu(asteroid: Asteroid, base: Base) -> str:
 def format_turn_result(chance: float, stopped: bool) -> str:
     outcome = "Asteroid stopped" if stopped else "Missed: the asteroid hits Earth"
     return f"Combined chance {chance:.0%}. {outcome}"
+
+
+def format_saved_game(budget: int, threats_left: int) -> str:
+    return f"Saved game found: budget {budget}, threats left: {threats_left}"
 
 
 def format_game_over(won: bool, budget: int) -> str:

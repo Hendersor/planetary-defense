@@ -6,6 +6,7 @@ from planetary_defense.display import (
     format_defense_options,
     format_radar,
     format_summary,
+    format_threat_limit,
     format_threats,
 )
 from planetary_defense.radar import (
@@ -22,14 +23,17 @@ WELCOME = "Planetary Defense: radar online"
 
 def build_report(asteroids: list[Asteroid], defenses: list[Defense]) -> str:
     threats = find_threats(asteroids)
+    hazardous_count = len(find_hazardous(asteroids))
     urgent = find_urgent(asteroids)
     sections = [
         WELCOME,
         format_radar(asteroids),
-        format_summary(len(find_hazardous(asteroids)), find_size_classes(asteroids)),
+        format_summary(hazardous_count, find_size_classes(asteroids)),
         format_alert(len(urgent), find_next_arrival_hours(asteroids)),
         format_arrivals(map_arrival_hours(threats)),
         format_threats(threats),
-        format_defense_options(threats, defenses),
     ]
+    if hazardous_count > len(threats):
+        sections.append(format_threat_limit(len(threats), hazardous_count))
+    sections.append(format_defense_options(threats, defenses))
     return "\n".join(sections)

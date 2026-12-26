@@ -10,7 +10,9 @@ from planetary_defense.display import (
     format_menu,
     format_radar,
     format_row,
+    format_saved_game,
     format_summary,
+    format_threat_limit,
     format_threats,
     format_turn_result,
 )
@@ -136,3 +138,13 @@ def test_format_row_keeps_columns_aligned_for_long_real_names() -> None:
     )
 
     assert len(format_row(1, long_name)) == len(format_row(1, TEST_ASTEROID))
+
+
+def test_format_threat_limit_says_how_many_are_left_out() -> None:
+    assert format_threat_limit(5, 8) == (
+        "Only the first 5 of 8 hazardous asteroids are in this game"
+    )
+
+
+def test_format_saved_game_shows_the_budget_and_threats_left() -> None:
+    assert format_saved_game(450, 2) == "Saved game found: budget 450, threats left: 2"

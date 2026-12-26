@@ -25,3 +25,7 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Saved game
+savegame.json
+savegame.json.tmp

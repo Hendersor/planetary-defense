@@ -51,4 +51,4 @@ These rules apply from block 1 on, to every block and every review.
 | `nasa.py` | NASA API client and feed parsing | 5 |
 | `sources.py` | The `AsteroidSource` protocol the game depends on | 5 |
 | `config.py` | Read settings such as the API key | 5 |
-| `storage.py` | Save and load the game | 6 |
+| `storage.py` | Save and load the game as JSON | 6 |

@@ -80,3 +80,16 @@ def test_from_dict_copies_every_field() -> None:
 def test_from_dict_applies_the_same_validation() -> None:
     with pytest.raises(ValueError, match="Speed must be positive"):
         Asteroid.from_dict({**PEBBLE_DATA, "speed_km_s": 0})
+
+
+def test_to_dict_is_the_reverse_of_from_dict() -> None:
+    assert Asteroid.from_dict(PEBBLE_DATA).to_dict() == PEBBLE_DATA
+
+
+def test_asteroids_with_the_same_data_are_equal() -> None:
+    assert Asteroid.from_dict(PEBBLE_DATA) == Asteroid.from_dict(PEBBLE_DATA)
+    assert Asteroid.from_dict(PEBBLE_DATA) != make_big_rock(speed_km_s=8.1)
+
+
+def test_an_asteroid_is_not_equal_to_its_dictionary() -> None:
+    assert Asteroid.from_dict(PEBBLE_DATA) != PEBBLE_DATA
