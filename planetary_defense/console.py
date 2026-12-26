@@ -9,14 +9,16 @@ from planetary_defense.game import Roll, play_turn
 
 PROMPT = "Choose defenses (for example 1 3), or press Enter to launch none: "
 QUIT_MESSAGE = "\nMission aborted"
+NO_THREATS_MESSAGE = "No hazardous asteroids on the radar. Earth is safe for now"
 
 
 def parse_choices(text: str, arsenal: list[Defense]) -> list[Defense]:
+    menu = {str(number): defense for number, defense in enumerate(arsenal, start=1)}
     chosen: list[Defense] = []
     for choice in text.split():
-        if not choice.isdecimal() or not 1 <= int(choice) <= len(arsenal):
+        if choice not in menu:
             raise InvalidChoiceError(choice)
-        chosen.append(arsenal[int(choice) - 1])
+        chosen.append(menu[choice])
     return chosen
 
 
@@ -38,6 +40,9 @@ def play_threats(base: Base, threats: list[Asteroid], roll: Roll) -> bool:
 
 
 def play(base: Base, threats: list[Asteroid], roll: Roll = random.random) -> None:
+    if not threats:
+        print(NO_THREATS_MESSAGE)
+        return
     try:
         won = play_threats(base, threats, roll)
     except EOFError, KeyboardInterrupt:

@@ -34,7 +34,19 @@ def test_parse_choices_with_no_text_launches_nothing() -> None:
     assert parse_choices("   ", make_arsenal()) == []
 
 
-@pytest.mark.parametrize("text", ["abc", "0", "3", "-1", "1.5", "²"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "abc",
+        "0",
+        "3",
+        "-1",
+        "1.5",
+        "²",
+        "01",
+        pytest.param("9" * 5000, id="huge-number"),
+    ],
+)
 def test_parse_choices_rejects_what_is_not_on_the_menu(text: str) -> None:
     with pytest.raises(InvalidChoiceError) as caught:
         parse_choices(f"1 {text}", make_arsenal())
@@ -98,3 +110,13 @@ def test_play_says_goodbye_when_the_player_quits(
     output = capsys.readouterr().out
     assert output.rstrip().endswith("Mission aborted")
     assert "Game over" not in output
+
+
+def test_play_without_threats_says_earth_is_safe(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    play(Base(budget=300, arsenal=make_arsenal()), [], lambda: HIT_ROLL)
+
+    output = capsys.readouterr().out
+    assert "No hazardous asteroids on the radar" in output
+    assert "Earth is safe. Budget left" not in output
