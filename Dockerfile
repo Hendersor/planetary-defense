@@ -1,8 +1,10 @@
-FROM python:3.14-slim
+FROM ghcr.io/astral-sh/uv:0.13.6 AS uv
+
+FROM python:3.14.11-slim
 
 LABEL org.opencontainers.image.source=https://github.com/Hendersor/planetary-defense
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.6 /uv /bin/uv
+COPY --from=uv /uv /bin/uv
 
 ENV PYTHONUNBUFFERED=1 \
     UV_NO_CACHE=1 \
