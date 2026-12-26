@@ -20,7 +20,8 @@ The project is in progress. The game asks NASA for the asteroids that pass near 
 - [Ruff](https://docs.astral.sh/ruff/) for lint and formatting
 - [mypy](https://mypy.readthedocs.io/) for type checking
 - [httpx](https://www.python-httpx.org/) to call the [NASA NeoWs API](https://api.nasa.gov/)
-- [python-dotenv](https://saurabh-kumar.com/python-dotenv/) to read the API key from `.env`
+- [python-dotenv](https://saurabh-kumar.com/python-dotenv/) to read the settings from `.env`
+- [Docker](https://docs.docker.com/) and Docker Compose to run the game, alone or next to a fake NASA
 
 ## Getting started
 

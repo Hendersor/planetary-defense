@@ -14,8 +14,8 @@ This project follows the formato-estudio workflow. Load the `formato-estudio` sk
 - Lint and format: Ruff, a single fast tool for both.
 - Type checking: mypy in strict mode, which verifies the type hints.
 - HTTP client: httpx, added in block 5 to call the NASA NeoWs API.
-- Settings: python-dotenv, added in block 5 to read the NASA API key from `.env`.
-- Build: none, since this is a CLI that is not compiled. CI runs lint, type checking and tests, then builds the compose images and plays a game against the fake NASA.
+- Settings: python-dotenv, added in block 5 to read the NASA API key from `.env`; since block 7 it also reads `NASA_FEED_URL` and `SAVE_FOLDER`.
+- Build: the code is not compiled; the build is the Docker images (block 7). CI runs lint, type checking and tests, then builds the compose images and plays a game against the fake NASA.
 - Structure: `main.py` at the root is the entry point; the game lives in the `planetary_defense/` package, tests in `tests/`. `fake_nasa/` is a fake NASA feed used by `compose.yaml` and CI; it is not part of the game.
 
 ## Code design

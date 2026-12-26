@@ -93,6 +93,14 @@ jobs:
             exit 1
           fi
 
+      - name: Save to the volume and offer to continue
+        run: |
+          set -o pipefail
+          printf '' | docker compose run --rm -T game | tee /tmp/quit.txt
+          grep -q "Game saved" /tmp/quit.txt
+          printf '' | docker compose run --rm -T game | tee /tmp/again.txt
+          grep -q "Saved game found" /tmp/again.txt
+
       - name: Stop the services
         if: always()
         run: docker compose down -v
