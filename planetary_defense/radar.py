@@ -35,3 +35,9 @@ def find_urgent(asteroids: list[Asteroid]) -> list[Asteroid]:
 
 def find_next_arrival_hours(asteroids: list[Asteroid]) -> float | None:
     return min([asteroid.arrival_hours for asteroid in asteroids], default=None)
+
+
+def find_threats(asteroids: list[Asteroid]) -> list[Asteroid]:
+    return sorted(
+        find_hazardous(asteroids), key=lambda asteroid: asteroid.arrival_hours
+    )

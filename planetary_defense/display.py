@@ -1,4 +1,5 @@
 from planetary_defense.asteroid import Asteroid, SizeClass
+from planetary_defense.base import Base
 from planetary_defense.defenses import Defense
 
 POSITION_WIDTH = 3
@@ -68,3 +69,24 @@ def format_defense_line(asteroid: Asteroid, defenses: list[Defense]) -> str:
 def format_defense_options(asteroids: list[Asteroid], defenses: list[Defense]) -> str:
     lines = [format_defense_line(asteroid, defenses) for asteroid in asteroids]
     return "\n".join(["Defense options"] + lines)
+
+
+def format_menu(asteroid: Asteroid, base: Base) -> str:
+    lines = [
+        f"{number}. {defense.name}: "
+        f"{defense.success_chance(asteroid):.0%}, cost {defense.cost}"
+        for number, defense in enumerate(base.arsenal, start=1)
+    ]
+    incoming = f"Incoming: {asteroid}, arrives in {asteroid.arrival_hours:,.1f} h"
+    return "\n".join([incoming, f"Budget: {base.budget}"] + lines)
+
+
+def format_turn_result(chance: float, stopped: bool) -> str:
+    outcome = "Asteroid stopped" if stopped else "Missed: the asteroid hits Earth"
+    return f"Combined chance {chance:.0%}. {outcome}"
+
+
+def format_game_over(won: bool, budget: int) -> str:
+    if won:
+        return f"Earth is safe. Budget left: {budget}"
+    return "Game over"

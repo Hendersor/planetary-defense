@@ -1,14 +1,18 @@
 from planetary_defense.asteroid import Asteroid
+from planetary_defense.base import Base
 from planetary_defense.defenses import Defense, Laser, Missile
 from planetary_defense.display import (
     format_alert,
     format_arrivals,
     format_defense_line,
     format_defense_options,
+    format_game_over,
+    format_menu,
     format_radar,
     format_row,
     format_summary,
     format_threats,
+    format_turn_result,
 )
 
 TEST_ASTEROID = Asteroid(
@@ -95,3 +99,28 @@ def test_format_defense_line_mixes_different_defenses() -> None:
     result = format_defense_line(TEST_ASTEROID, [HAWK, ray])
 
     assert result == "Test Rock: Hawk 90% | Ray 50%"
+
+
+def test_format_menu_numbers_each_defense_with_its_chance_and_cost() -> None:
+    base = Base(budget=400, arsenal=[HAWK, TITAN])
+
+    assert format_menu(TEST_ASTEROID, base) == (
+        "Incoming: Test Rock (50.0 m at 10.0 km/s), arrives in 27.8 h\n"
+        "Budget: 400\n"
+        "1. Hawk: 90%, cost 100\n"
+        "2. Titan: 90%, cost 300"
+    )
+
+
+def test_format_turn_result_shows_the_chance_and_the_outcome() -> None:
+    assert format_turn_result(0.95, stopped=True) == (
+        "Combined chance 95%. Asteroid stopped"
+    )
+    assert format_turn_result(0.4, stopped=False) == (
+        "Combined chance 40%. Missed: the asteroid hits Earth"
+    )
+
+
+def test_format_game_over_shows_the_budget_left_only_on_a_win() -> None:
+    assert format_game_over(won=True, budget=150) == "Earth is safe. Budget left: 150"
+    assert format_game_over(won=False, budget=150) == "Game over"

@@ -42,7 +42,9 @@ These rules apply from block 1 on, to every block and every review.
 | `asteroid.py` | The `Asteroid` class | 2 |
 | `defenses.py` | Abstract defense and its variants | 3 |
 | `validation.py` | Shared number rules (positive, non-negative) | 3 |
-| `base.py` | Budget, defenses and turn rules | 4 |
+| `base.py` | Budget, arsenal and launching defenses | 4 |
 | `exceptions.py` | The game's own errors | 4 |
+| `game.py` | Turn rules: launch the chosen defenses and roll the dice | 4 |
+| `console.py` | Terminal input and the game loop | 4 |
 | `nasa.py` | NASA API client | 5 |
 | `storage.py` | Save and load the game | 6 |
