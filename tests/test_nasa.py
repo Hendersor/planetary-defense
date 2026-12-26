@@ -63,6 +63,14 @@ def test_parse_neo_converts_text_numbers_and_averages_the_diameter() -> None:
     }
 
 
+def test_parse_neo_rejects_a_name_that_is_not_text() -> None:
+    neo = make_neo()
+    neo["name"] = None
+
+    with pytest.raises(TypeError, match="Name must be text"):
+        parse_neo(neo)
+
+
 def test_parse_neo_rejects_a_hazard_flag_that_is_not_a_boolean() -> None:
     with pytest.raises(TypeError, match="Hazard flag"):
         parse_neo(make_neo(hazardous="false"))

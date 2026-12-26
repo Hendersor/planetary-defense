@@ -1,5 +1,8 @@
+import pytest
+
 from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
 from planetary_defense.radar import (
+    MAX_THREATS,
     URGENT_HOURS,
     classify_size,
     find_hazardous,
@@ -9,6 +12,7 @@ from planetary_defense.radar import (
     find_urgent,
     map_arrival_hours,
 )
+from tests.factories import make_asteroid
 
 BIG_ROCK = Asteroid(
     name="Big Rock",
@@ -98,3 +102,16 @@ def test_find_threats_does_not_change_the_original_list() -> None:
     find_threats(asteroids)
 
     assert asteroids == [SMALL_ROCK, BIG_ROCK]
+
+
+def test_find_threats_keeps_only_the_first_arrivals() -> None:
+    rocks = [
+        make_asteroid(name=f"Rock {hours}", arrival_hours=hours)
+        for hours in range(MAX_THREATS + 2, 0, -1)
+    ]
+
+    threats = find_threats(rocks)
+
+    assert [rock.arrival_hours for rock in threats] == pytest.approx(
+        list(range(1, MAX_THREATS + 1))
+    )

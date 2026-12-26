@@ -10,6 +10,7 @@ class OfflineSource:
         self.api_key = api_key
 
     def fetch(self) -> list[Asteroid]:
+        assert self.api_key == "TEST_KEY"
         raise SourceUnavailableError("Could not reach NASA")
 
 

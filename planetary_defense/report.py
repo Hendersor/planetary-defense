@@ -9,6 +9,7 @@ from planetary_defense.display import (
     format_threats,
 )
 from planetary_defense.radar import (
+    find_hazardous,
     find_next_arrival_hours,
     find_size_classes,
     find_threats,
@@ -25,9 +26,9 @@ def build_report(asteroids: list[Asteroid], defenses: list[Defense]) -> str:
     sections = [
         WELCOME,
         format_radar(asteroids),
-        format_summary(len(threats), find_size_classes(asteroids)),
+        format_summary(len(find_hazardous(asteroids)), find_size_classes(asteroids)),
         format_alert(len(urgent), find_next_arrival_hours(asteroids)),
-        format_arrivals(map_arrival_hours(asteroids)),
+        format_arrivals(map_arrival_hours(threats)),
         format_threats(threats),
         format_defense_options(threats, defenses),
     ]

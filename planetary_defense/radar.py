@@ -3,6 +3,7 @@ from planetary_defense.asteroid import Asteroid, SizeClass
 LARGE_DIAMETER_M = 140
 MEDIUM_DIAMETER_M = 25
 URGENT_HOURS = 72
+MAX_THREATS = 5
 
 
 def find_hazardous(asteroids: list[Asteroid]) -> list[Asteroid]:
@@ -38,6 +39,7 @@ def find_next_arrival_hours(asteroids: list[Asteroid]) -> float | None:
 
 
 def find_threats(asteroids: list[Asteroid]) -> list[Asteroid]:
-    return sorted(
+    by_arrival = sorted(
         find_hazardous(asteroids), key=lambda asteroid: asteroid.arrival_hours
     )
+    return by_arrival[:MAX_THREATS]
