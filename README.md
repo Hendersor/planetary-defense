@@ -64,3 +64,14 @@ docker run -it --rm --env-file .env -e SAVE_FOLDER=/saves -v planetary-saves:/sa
 ```
 
 Write the key in `.env` without quotes: Docker passes the value as it is. Stopping the container with `docker stop` does not save the game; quit with Ctrl+C instead.
+
+## Play against a fake NASA with compose
+
+`compose.yaml` starts the game next to `fake_nasa`, a small server that answers like NASA's feed with the same six asteroids every time (`fake_nasa/feed.json`). It needs no key and no internet, so every new game starts with the same asteroids (the dice still change):
+
+```
+docker compose run --build --rm game
+docker compose down
+```
+
+`--build` rebuilds the images when the code or the feed changed. The game waits until the fake NASA answers its health check. Its saves go to the `saves` volume of the compose project; `docker compose down -v` removes it too.

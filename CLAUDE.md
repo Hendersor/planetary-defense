@@ -16,7 +16,7 @@ This project follows the formato-estudio workflow. Load the `formato-estudio` sk
 - HTTP client: httpx, added in block 5 to call the NASA NeoWs API.
 - Settings: python-dotenv, added in block 5 to read the NASA API key from `.env`.
 - Build: none, since this is a CLI that is not compiled. CI runs lint, type checking and tests.
-- Structure: `main.py` at the root is the entry point; the game lives in the `planetary_defense/` package, tests in `tests/`.
+- Structure: `main.py` at the root is the entry point; the game lives in the `planetary_defense/` package, tests in `tests/`. `fake_nasa/` is a fake NASA feed used by `compose.yaml` and CI; it is not part of the game.
 
 ## Code design
 
@@ -52,3 +52,4 @@ These rules apply from block 1 on, to every block and every review.
 | `sources.py` | The `AsteroidSource` protocol the game depends on | 5 |
 | `config.py` | Read settings such as the API key | 5 |
 | `storage.py` | Save and load the game as JSON | 6 |
+| `fake_nasa/server.py` | A fake NASA feed for compose and CI (not part of the game) | 7 |

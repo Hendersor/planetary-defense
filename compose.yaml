@@ -1,0 +1,16 @@
+services:
+  game:
+    build: .
+    environment:
+      NASA_FEED_URL: http://fake-nasa:8000/feed
+    volumes:
+      - saves:/saves
+    depends_on:
+      fake-nasa:
+        condition: service_healthy
+
+  fake-nasa:
+    build: fake_nasa
+
+volumes:
+  saves:
