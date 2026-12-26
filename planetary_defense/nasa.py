@@ -7,7 +7,6 @@ import httpx
 from planetary_defense.asteroid import Asteroid, AsteroidData
 from planetary_defense.exceptions import SourceUnavailableError
 
-FEED_URL = "https://api.nasa.gov/neo/rest/v1/feed"
 DAYS_AHEAD = 6
 TIMEOUT_S = 10.0
 UNEXPECTED_ANSWER = "NASA sent an unexpected answer"
@@ -65,10 +64,12 @@ class NasaSource:
     def __init__(
         self,
         api_key: str,
+        feed_url: str,
         today: Today = date.today,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self._api_key = api_key
+        self._feed_url = feed_url
         self._today = today
         self._transport = transport
 
@@ -82,14 +83,14 @@ class NasaSource:
         try:
             with httpx.Client(transport=self._transport, timeout=TIMEOUT_S) as client:
                 response = client.get(
-                    FEED_URL, params={**params, "api_key": self._api_key}
+                    self._feed_url, params={**params, "api_key": self._api_key}
                 )
                 response.raise_for_status()
                 return response.json()
         except httpx.HTTPStatusError as error:
             status = error.response.status_code
             raise SourceUnavailableError(f"NASA answered with error {status}") from None
-        except httpx.HTTPError:
+        except httpx.HTTPError, httpx.InvalidURL:
             raise SourceUnavailableError("Could not reach NASA") from None
         except ValueError as error:
             raise SourceUnavailableError(UNEXPECTED_ANSWER) from error

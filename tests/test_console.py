@@ -303,7 +303,9 @@ def test_a_save_that_fails_is_reported_without_crashing(
         raise KeyboardInterrupt
 
     monkeypatch.setattr("builtins.input", quit_now)
-    store = GameStore(tmp_path / "missing-folder" / "save.json")
+    blocker = tmp_path / "not-a-folder"
+    blocker.write_text("x", encoding="utf-8")
+    store = GameStore(blocker / "save.json")
 
     play(
         Base(budget=300, arsenal=make_arsenal()),

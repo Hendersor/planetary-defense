@@ -10,7 +10,7 @@ The project is in progress. The game asks NASA for the asteroids that pass near 
 - Your base starts with a budget of 600. Choose one or more defenses by number (for example `1 3`), or press Enter to launch none.
 - Each defense can be used every turn, once per turn, and is paid every time. A launch you cannot afford is refused.
 - The defenses' chances combine, and the dice decide. Stop every asteroid to win; the first one that gets through ends the game.
-- Press Ctrl+C to quit at any time. Quitting during a game saves your budget and the threats left in `savegame.json`, in the folder you run the game from; the next time you run it there, it offers to continue. Closing the window does not save, and a finished game removes the file.
+- Press Ctrl+C to quit at any time. Quitting during a game saves your budget and the threats left in `savegame.json`, in the folder you run the game from (or in `SAVE_FOLDER`, see below); the next time you run it there, it offers to continue. Closing the window does not save, and a finished game removes the file.
 
 ## Stack
 
@@ -32,6 +32,7 @@ The project is in progress. The game asks NASA for the asteroids that pass near 
    ```
 
 3. Optional: get a free key at [api.nasa.gov](https://api.nasa.gov/), copy `.env.example` to `.env` and paste it there. Without a key the game uses `DEMO_KEY`, which allows only a few requests per hour.
+   Two more optional settings go in the same `.env` (or as environment variables): `NASA_FEED_URL` points the game at another feed with the same format as NASA's, and `SAVE_FOLDER` sets the folder for `savegame.json`. The API key is sent to whatever address `NASA_FEED_URL` holds, so only point it at a service you trust.
 
 4. Activate the local commit-msg hook:
 

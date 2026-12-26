@@ -7,7 +7,6 @@ import pytest
 
 from planetary_defense.exceptions import SourceUnavailableError
 from planetary_defense.nasa import (
-    FEED_URL,
     NasaSource,
     clean_name,
     parse_feed,
@@ -15,6 +14,7 @@ from planetary_defense.nasa import (
 )
 
 TODAY = date(2026, 12, 26)
+FEED_URL = "http://fake-nasa/feed"
 
 
 def make_neo(name: str = "(2026 AB)", hazardous: Any = True) -> dict[str, Any]:
@@ -40,6 +40,7 @@ def make_feed(*neos: dict[str, Any]) -> dict[str, Any]:
 def make_source(handler: Any) -> NasaSource:
     return NasaSource(
         api_key="TEST_KEY",
+        feed_url=FEED_URL,
         today=lambda: TODAY,
         transport=httpx.MockTransport(handler),
     )
@@ -162,3 +163,10 @@ def test_fetch_hides_the_api_key_after_a_network_failure() -> None:
         make_source(fail).fetch()
 
     assert "TEST_KEY" not in "".join(traceback.format_exception(caught.value))
+
+
+def test_a_badly_written_feed_url_is_reported_as_unreachable() -> None:
+    source = NasaSource(api_key="TEST_KEY", feed_url="http://fake-nasa:80a/feed")
+
+    with pytest.raises(SourceUnavailableError, match="Could not reach NASA"):
+        source.fetch()
