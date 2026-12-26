@@ -18,7 +18,7 @@ pythonpath = ["."]
 
 [tool.mypy]
 strict = true
-files = ["main.py", "planetary_defense", "tests"]
+files = ["main.py", "planetary_defense", "fake_nasa", "tests"]
 
 [tool.ruff]
 line-length = 88

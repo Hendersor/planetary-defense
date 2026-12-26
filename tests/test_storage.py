@@ -115,7 +115,9 @@ def test_store_reports_a_file_that_is_not_text(tmp_path: Path) -> None:
 
 
 def test_store_reports_a_save_it_cannot_write(tmp_path: Path) -> None:
-    store = GameStore(tmp_path / "missing-folder" / "save.json")
+    blocker = tmp_path / "not-a-folder"
+    blocker.write_text("x", encoding="utf-8")
+    store = GameStore(blocker / "save.json")
 
     with pytest.raises(SaveFileError, match="could not be saved"):
         store.save(make_game())
@@ -138,3 +140,11 @@ def test_store_reports_a_save_it_cannot_remove(tmp_path: Path) -> None:
 
 def test_the_save_checks_every_asteroid_field() -> None:
     assert ASTEROID_FIELDS.keys() == AsteroidData.__annotations__.keys()
+
+
+def test_saving_creates_the_save_folder(tmp_path: Path) -> None:
+    store = GameStore(tmp_path / "saves" / "savegame.json")
+
+    store.save(SavedGame(300, []))
+
+    assert store.load() == SavedGame(300, [])

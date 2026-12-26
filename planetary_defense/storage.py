@@ -6,7 +6,7 @@ from planetary_defense.asteroid import Asteroid, AsteroidData
 from planetary_defense.exceptions import SaveFileError
 from planetary_defense.validation import require_non_negative
 
-SAVE_PATH = Path("savegame.json")
+SAVE_FILE_NAME = "savegame.json"
 SAVE_VERSION = 1
 UNREADABLE_SAVE = "The saved game could not be read"
 UNWRITABLE_SAVE = "The game could not be saved"
@@ -76,12 +76,13 @@ def from_json(text: str) -> SavedGame:
 
 
 class GameStore:
-    def __init__(self, path: Path = SAVE_PATH) -> None:
+    def __init__(self, path: Path) -> None:
         self._path = path
 
     def save(self, game: SavedGame) -> None:
         temporary = self._path.with_name(self._path.name + TEMPORARY_SUFFIX)
         try:
+            self._path.parent.mkdir(parents=True, exist_ok=True)
             temporary.write_text(to_json(game), encoding="utf-8")
             temporary.replace(self._path)
         except OSError as error:

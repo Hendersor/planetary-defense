@@ -1,0 +1,87 @@
+{
+  "element_count": 6,
+  "near_earth_objects": {
+    "2026-12-26": [
+      {
+        "name": "(2026 FA1)",
+        "is_potentially_hazardous_asteroid": true,
+        "estimated_diameter": {
+          "meters": {"estimated_diameter_min": 60.0, "estimated_diameter_max": 120.0}
+        },
+        "close_approach_data": [
+          {
+            "relative_velocity": {"kilometers_per_second": "11.2"},
+            "miss_distance": {"kilometers": "1500000.0"}
+          }
+        ]
+      },
+      {
+        "name": "(2026 FB2)",
+        "is_potentially_hazardous_asteroid": false,
+        "estimated_diameter": {
+          "meters": {"estimated_diameter_min": 20.0, "estimated_diameter_max": 40.0}
+        },
+        "close_approach_data": [
+          {
+            "relative_velocity": {"kilometers_per_second": "8.4"},
+            "miss_distance": {"kilometers": "32000000.0"}
+          }
+        ]
+      },
+      {
+        "name": "4183 (1959 FC)",
+        "is_potentially_hazardous_asteroid": true,
+        "estimated_diameter": {
+          "meters": {"estimated_diameter_min": 400.0, "estimated_diameter_max": 900.0}
+        },
+        "close_approach_data": [
+          {
+            "relative_velocity": {"kilometers_per_second": "21.7"},
+            "miss_distance": {"kilometers": "6200000.0"}
+          }
+        ]
+      }
+    ],
+    "2026-12-28": [
+      {
+        "name": "(2026 FD4)",
+        "is_potentially_hazardous_asteroid": false,
+        "estimated_diameter": {
+          "meters": {"estimated_diameter_min": 150.0, "estimated_diameter_max": 330.0}
+        },
+        "close_approach_data": [
+          {
+            "relative_velocity": {"kilometers_per_second": "15.0"},
+            "miss_distance": {"kilometers": "45000000.0"}
+          }
+        ]
+      },
+      {
+        "name": "(2026 FE5)",
+        "is_potentially_hazardous_asteroid": true,
+        "estimated_diameter": {
+          "meters": {"estimated_diameter_min": 15.0, "estimated_diameter_max": 30.0}
+        },
+        "close_approach_data": [
+          {
+            "relative_velocity": {"kilometers_per_second": "5.9"},
+            "miss_distance": {"kilometers": "3100000.0"}
+          }
+        ]
+      },
+      {
+        "name": "(2026 FF6)",
+        "is_potentially_hazardous_asteroid": false,
+        "estimated_diameter": {
+          "meters": {"estimated_diameter_min": 5.0, "estimated_diameter_max": 9.0}
+        },
+        "close_approach_data": [
+          {
+            "relative_velocity": {"kilometers_per_second": "18.3"},
+            "miss_distance": {"kilometers": "780000.0"}
+          }
+        ]
+      }
+    ]
+  }
+}

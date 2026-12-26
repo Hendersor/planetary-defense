@@ -36,11 +36,15 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           printf '%s\n' "$PR_TITLE" > /tmp/title.txt
-          printf '%s\n' "$PR_BODY" > /tmp/body.txt
           perl .githooks/check-message.pl --conventional /tmp/title.txt
-          perl .githooks/check-message.pl /tmp/body.txt
+          # Dependabot copies third-party release notes into the body
+          if [ "$PR_AUTHOR" != "dependabot[bot]" ]; then
+            printf '%s\n' "$PR_BODY" > /tmp/body.txt
+            perl .githooks/check-message.pl /tmp/body.txt
+          fi
 
   build-test:
     name: Lint, test and build
@@ -50,6 +54,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
 
       - name: Install Python and dependencies
         run: uv sync --locked
@@ -65,3 +71,36 @@ jobs:
 
       - name: Test
         run: uv run pytest
+
+  docker:
+    name: Docker compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the images
+        run: docker compose build
+
+      - name: Play against the fake NASA
+        run: |
+          set -o pipefail
+          printf '\n\n\n' | docker compose run --rm -T game | tee /tmp/game.txt
+          grep -q "2026 FA1" /tmp/game.txt
+          grep -q "Game over" /tmp/game.txt
+          if grep -q "sample asteroids" /tmp/game.txt; then
+            echo "The game did not reach the fake NASA"
+            exit 1
+          fi
+
+      - name: Save to the volume and offer to continue
+        run: |
+          set -o pipefail
+          printf '' | docker compose run --rm -T game | tee /tmp/quit.txt
+          grep -q "Game saved" /tmp/quit.txt
+          printf '' | docker compose run --rm -T game | tee /tmp/again.txt
+          grep -q "Saved game found" /tmp/again.txt
+
+      - name: Stop the services
+        if: always()
+        run: docker compose down -v

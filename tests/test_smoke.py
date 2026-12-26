@@ -5,23 +5,25 @@ import pytest
 from main import main
 from planetary_defense.asteroid import Asteroid
 from planetary_defense.exceptions import SourceUnavailableError
-from planetary_defense.storage import GameStore
 
 
 class OfflineSource:
-    def __init__(self, api_key: str) -> None:
+    def __init__(self, api_key: str, feed_url: str) -> None:
         self.api_key = api_key
+        self.feed_url = feed_url
 
     def fetch(self) -> list[Asteroid]:
         assert self.api_key == "TEST_KEY"
+        assert self.feed_url == "http://fake-nasa/feed"
         raise SourceUnavailableError("Could not reach NASA")
 
 
 @pytest.fixture(autouse=True)
 def offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr("main.NasaSource", OfflineSource)
-    monkeypatch.setattr("main.GameStore", lambda: GameStore(tmp_path / "save.json"))
+    monkeypatch.setattr("main.save_folder", lambda: tmp_path)
     monkeypatch.setattr("main.nasa_api_key", lambda: "TEST_KEY")
+    monkeypatch.setattr("main.nasa_feed_url", lambda: "http://fake-nasa/feed")
 
 
 @pytest.fixture
