@@ -2,6 +2,7 @@ import math
 
 from planetary_defense.asteroid import Asteroid
 from planetary_defense.defenses import Defense
+from planetary_defense.exceptions import InsufficientBudgetError
 from planetary_defense.validation import require_non_negative
 
 
@@ -24,7 +25,7 @@ class Base:
 
     def launch(self, asteroid: Asteroid, *defenses: Defense) -> float:
         if not self.can_afford(*defenses):
-            raise ValueError(f"Not enough budget for this launch: {self._budget} left")
+            raise InsufficientBudgetError(_total_cost(defenses), self._budget)
         self._budget -= _total_cost(defenses)
         failure_chance = math.prod(
             (1 - defense.success_chance(asteroid) for defense in defenses), start=1.0

@@ -3,6 +3,7 @@ import pytest
 from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
 from planetary_defense.base import Base
 from planetary_defense.defenses import Defense, Laser, Missile
+from planetary_defense.exceptions import InsufficientBudgetError
 
 SPEED_KM_S = 1.0
 ARRIVAL_HOURS = 100.0
@@ -114,7 +115,9 @@ def test_launch_over_budget_is_refused_without_charging() -> None:
     missile, laser = make_launch_pair()
     base = Base(budget=250, arsenal=[missile, laser])
 
-    with pytest.raises(ValueError, match="Not enough budget for this launch: 250 left"):
+    with pytest.raises(InsufficientBudgetError) as caught:
         base.launch(make_asteroid(), missile, laser)
 
+    assert caught.value.needed == 300
+    assert caught.value.available == 250
     assert base.budget == 250
