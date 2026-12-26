@@ -49,3 +49,18 @@ The project is in progress. The game asks NASA for the asteroids that pass near 
 | Lint | `uv run ruff check .` |
 | Format | `uv run ruff format .` |
 | Check types | `uv run mypy` |
+
+## Play with Docker
+
+```
+docker build -t planetary-defense .
+docker run -it --rm -v planetary-saves:/saves planetary-defense
+```
+
+The image sets `SAVE_FOLDER=/saves`, so the saved game lives in the `planetary-saves` volume and survives the container. To use your own API key, pass `.env` when the container starts; it is never copied into the image. Keep `-e SAVE_FOLDER=/saves` in that command, because a `SAVE_FOLDER` line in `.env` would otherwise replace the image's setting and the save would be lost with the container:
+
+```
+docker run -it --rm --env-file .env -e SAVE_FOLDER=/saves -v planetary-saves:/saves planetary-defense
+```
+
+Write the key in `.env` without quotes: Docker passes the value as it is. Stopping the container with `docker stop` does not save the game; quit with Ctrl+C instead.
