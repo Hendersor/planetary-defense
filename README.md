@@ -2,7 +2,7 @@
 
 A turn-based strategy game for the terminal. Real asteroids that pass near Earth this week become incoming threats, and you decide which defenses to launch with a limited budget.
 
-The project is in progress. The game asks NASA for the asteroids that pass near Earth this week; if NASA cannot be reached, it uses sample asteroids instead. It shows a radar with how many are hazardous or urgent and when each one arrives, and lists the available defenses (missiles, a laser and an impactor) with their chance of success against each threat. A week without hazardous asteroids means there is nothing to defend. The game takes the five hazardous asteroids that would arrive first. Arrival time is part of the game's fiction: it is the closest-approach distance divided by the speed, as if each asteroid flew straight at Earth.
+The game asks NASA for the asteroids that pass near Earth this week; if NASA cannot be reached, it uses sample asteroids instead. It shows a radar with how many are hazardous or urgent and when each one arrives, and lists the available defenses (missiles, a laser and an impactor) with their chance of success against each threat. A week without hazardous asteroids means there is nothing to defend. The game takes the five hazardous asteroids that would arrive first. Arrival time is part of the game's fiction: it is the closest-approach distance divided by the speed, as if each asteroid flew straight at Earth.
 
 ## How to play
 
@@ -52,6 +52,16 @@ The project is in progress. The game asks NASA for the asteroids that pass near 
 | Check types | `uv run mypy` |
 
 ## Play with Docker
+
+Every merge to `main` publishes the image to the GitHub Container Registry:
+
+```
+docker run -it --rm -v planetary-saves:/saves ghcr.io/hendersor/planetary-defense
+```
+
+Docker keeps the image it already downloaded; run `docker pull ghcr.io/hendersor/planetary-defense` to get the latest one. Each image is also tagged with the first seven characters of its commit, and releases (git tags such as `v1.0.0`) with their version, for example `ghcr.io/hendersor/planetary-defense:1.0.0` or `:1.0`.
+
+To build the image yourself instead:
 
 ```
 docker build -t planetary-defense .
