@@ -1,6 +1,5 @@
 import pytest
 
-from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
 from planetary_defense.defenses import (
     MISSILE_BASE_CHANCE,
     Defense,
@@ -8,22 +7,7 @@ from planetary_defense.defenses import (
     Laser,
     Missile,
 )
-
-SPEED_KM_S = 1.0
-
-
-def make_asteroid(
-    diameter_m: float = 50.0,
-    arrival_hours: float = 100.0,
-    speed_km_s: float = SPEED_KM_S,
-) -> Asteroid:
-    return Asteroid(
-        name="Test Rock",
-        diameter_m=diameter_m,
-        speed_km_s=speed_km_s,
-        miss_distance_km=arrival_hours * speed_km_s * SECONDS_PER_HOUR,
-        is_hazardous=True,
-    )
+from tests.factories import make_asteroid
 
 
 def test_base_defense_cannot_be_created() -> None:

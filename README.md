@@ -9,7 +9,7 @@ The project is in progress: for now, the game uses sample asteroids. It shows a 
 - Each hazardous asteroid is one turn, in order of arrival.
 - Your base starts with a budget of 600. Choose one or more defenses by number (for example `1 3`), or press Enter to launch none.
 - Each defense can be used every turn, once per turn, and is paid every time. A launch you cannot afford is refused.
-- The defenses' chances combine, and the dice decide. Stop every asteroid to win; the first one that gets through ends the game.
+- The defenses' chances combine, and the dice decide. Stop every asteroid to win; the first one that gets through ends the game. Press Ctrl+C to quit at any time.
 
 ## Stack
 

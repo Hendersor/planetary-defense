@@ -1,27 +1,16 @@
 import pytest
 
-from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
 from planetary_defense.base import Base
 from planetary_defense.defenses import Defense, Laser, Missile
 from planetary_defense.exceptions import InsufficientBudgetError
-
-SPEED_KM_S = 1.0
-ARRIVAL_HOURS = 100.0
-
-
-def make_asteroid() -> Asteroid:
-    return Asteroid(
-        name="Test Rock",
-        diameter_m=50,
-        speed_km_s=SPEED_KM_S,
-        miss_distance_km=ARRIVAL_HOURS * SPEED_KM_S * SECONDS_PER_HOUR,
-        is_hazardous=True,
-    )
+from tests.factories import DEFAULT_ARRIVAL_HOURS, make_asteroid
 
 
 def make_launch_pair() -> tuple[Missile, Laser]:
     in_range_missile = Missile(name="Sparrow", cost=100, max_diameter_m=50)
-    half_time_laser = Laser(name="Beam", cost=200, hours_needed=ARRIVAL_HOURS * 2)
+    half_time_laser = Laser(
+        name="Beam", cost=200, hours_needed=DEFAULT_ARRIVAL_HOURS * 2
+    )
     return in_range_missile, half_time_laser
 
 

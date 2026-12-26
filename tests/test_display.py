@@ -105,7 +105,7 @@ def test_format_menu_numbers_each_defense_with_its_chance_and_cost() -> None:
     base = Base(budget=400, arsenal=[HAWK, TITAN])
 
     assert format_menu(TEST_ASTEROID, base) == (
-        "Incoming: Test Rock (50.0 m at 10.0 km/s)\n"
+        "Incoming: Test Rock (50.0 m at 10.0 km/s), arrives in 27.8 h\n"
         "Budget: 400\n"
         "1. Hawk: 90%, cost 100\n"
         "2. Titan: 90%, cost 300"

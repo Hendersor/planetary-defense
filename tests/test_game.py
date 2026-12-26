@@ -1,24 +1,13 @@
 import pytest
 
-from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
 from planetary_defense.base import Base
 from planetary_defense.defenses import Missile
 from planetary_defense.exceptions import InsufficientBudgetError
 from planetary_defense.game import is_stopped, play_turn
+from tests.factories import make_asteroid
 
-SPEED_KM_S = 1.0
 LOW_ROLL = 0.1
 HIGH_ROLL = 0.95
-
-
-def make_asteroid() -> Asteroid:
-    return Asteroid(
-        name="Test Rock",
-        diameter_m=50,
-        speed_km_s=SPEED_KM_S,
-        miss_distance_km=100 * SPEED_KM_S * SECONDS_PER_HOUR,
-        is_hazardous=True,
-    )
 
 
 def make_missile() -> Missile:

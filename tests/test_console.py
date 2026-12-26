@@ -2,25 +2,14 @@ from collections.abc import Iterator
 
 import pytest
 
-from planetary_defense.asteroid import SECONDS_PER_HOUR, Asteroid
 from planetary_defense.base import Base
 from planetary_defense.console import parse_choices, play, play_threat
 from planetary_defense.defenses import Defense, Missile
 from planetary_defense.exceptions import InvalidChoiceError
+from tests.factories import make_asteroid
 
-SPEED_KM_S = 1.0
 HIT_ROLL = 0.1
 MISS_ROLL = 0.95
-
-
-def make_asteroid(name: str = "Test Rock") -> Asteroid:
-    return Asteroid(
-        name=name,
-        diameter_m=50,
-        speed_km_s=SPEED_KM_S,
-        miss_distance_km=100 * SPEED_KM_S * SECONDS_PER_HOUR,
-        is_hazardous=True,
-    )
 
 
 def make_arsenal() -> list[Defense]:
@@ -93,11 +82,14 @@ def test_play_ends_at_the_first_miss(
     assert "Incoming: Second" not in output
 
 
-def test_play_says_goodbye_when_the_input_ends(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("quit_signal", [EOFError, KeyboardInterrupt])
+def test_play_says_goodbye_when_the_player_quits(
+    quit_signal: type[BaseException],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     def no_more_input(_prompt: str) -> str:
-        raise EOFError
+        raise quit_signal
 
     monkeypatch.setattr("builtins.input", no_more_input)
 

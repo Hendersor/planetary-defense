@@ -77,7 +77,8 @@ def format_menu(asteroid: Asteroid, base: Base) -> str:
         f"{defense.success_chance(asteroid):.0%}, cost {defense.cost}"
         for number, defense in enumerate(base.arsenal, start=1)
     ]
-    return "\n".join([f"Incoming: {asteroid}", f"Budget: {base.budget}"] + lines)
+    incoming = f"Incoming: {asteroid}, arrives in {asteroid.arrival_hours:,.1f} h"
+    return "\n".join([incoming, f"Budget: {base.budget}"] + lines)
 
 
 def format_turn_result(chance: float, stopped: bool) -> str:
