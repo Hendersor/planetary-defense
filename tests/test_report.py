@@ -1,5 +1,6 @@
 from planetary_defense.asteroid import Asteroid
 from planetary_defense.defenses import Missile
+from planetary_defense.radar import MAX_THREATS
 from planetary_defense.report import WELCOME, build_report
 from tests.factories import make_asteroid
 
@@ -39,3 +40,18 @@ def test_report_counts_only_hazardous_asteroids() -> None:
 
     assert "Hazardous: 1 |" in report
     assert "Harmless:" not in report.split("Defense options")[1]
+
+
+def test_report_explains_when_the_threat_list_is_capped() -> None:
+    rocks = [
+        make_asteroid(name=f"Rock {hours}", arrival_hours=hours)
+        for hours in range(1, MAX_THREATS + 3)
+    ]
+
+    report = build_report(rocks, [HAWK])
+
+    assert f"Only the first {MAX_THREATS} of {MAX_THREATS + 2}" in report
+
+
+def test_report_has_no_limit_line_when_every_threat_fits() -> None:
+    assert "Only the first" not in build_report([make_asteroid()], [HAWK])

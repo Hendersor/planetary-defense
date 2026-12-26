@@ -59,6 +59,10 @@ def format_threats(asteroids: list[Asteroid]) -> str:
     return "\n".join(["Threats"] + lines)
 
 
+def format_threat_limit(shown: int, hazardous: int) -> str:
+    return f"Only the first {shown} of {hazardous} hazardous asteroids are in this game"
+
+
 def format_defense_line(asteroid: Asteroid, defenses: list[Defense]) -> str:
     options = [
         f"{defense.name} {defense.success_chance(asteroid):.0%}" for defense in defenses
