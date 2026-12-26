@@ -1,6 +1,23 @@
 import pytest
 
 from main import main
+from planetary_defense.asteroid import Asteroid
+from planetary_defense.exceptions import SourceUnavailableError
+
+
+class OfflineSource:
+    def __init__(self, api_key: str) -> None:
+        self.api_key = api_key
+
+    def fetch(self) -> list[Asteroid]:
+        assert self.api_key == "TEST_KEY"
+        raise SourceUnavailableError("Could not reach NASA")
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("main.NasaSource", OfflineSource)
+    monkeypatch.setattr("main.nasa_api_key", lambda: "TEST_KEY")
 
 
 @pytest.fixture
@@ -39,3 +56,15 @@ def test_main_starts_the_game_with_the_first_threat(
     assert "Incoming: Apophis" in output
     assert "Budget: 600" in output
     assert output.rstrip().endswith("Game over")
+
+
+@pytest.mark.usefixtures("launch_nothing")
+def test_main_falls_back_to_sample_asteroids_when_nasa_is_unreachable(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    main()
+
+    assert (
+        "Could not reach NASA. Using the sample asteroids instead"
+        in capsys.readouterr().out
+    )

@@ -1,12 +1,12 @@
 # Planetary Defense
 
-A turn-based strategy game for the terminal. Real asteroids that pass near Earth today become incoming threats, and you decide which defenses to launch with a limited budget.
+A turn-based strategy game for the terminal. Real asteroids that pass near Earth this week become incoming threats, and you decide which defenses to launch with a limited budget.
 
-The project is in progress: for now, the game uses sample asteroids. It shows a radar with how many are hazardous or urgent and when each one arrives, and lists the available defenses (missiles, a laser and an impactor) with their chance of success against each threat.
+The project is in progress. The game asks NASA for the asteroids that pass near Earth this week; if NASA cannot be reached, it uses sample asteroids instead. It shows a radar with how many are hazardous or urgent and when each one arrives, and lists the available defenses (missiles, a laser and an impactor) with their chance of success against each threat. A week without hazardous asteroids means there is nothing to defend. The game takes the five hazardous asteroids that would arrive first. Arrival time is part of the game's fiction: it is the closest-approach distance divided by the speed, as if each asteroid flew straight at Earth.
 
 ## How to play
 
-- Each hazardous asteroid is one turn, in order of arrival.
+- Each hazardous asteroid is one turn, in order of arrival, up to five per game.
 - Your base starts with a budget of 600. Choose one or more defenses by number (for example `1 3`), or press Enter to launch none.
 - Each defense can be used every turn, once per turn, and is paid every time. A launch you cannot afford is refused.
 - The defenses' chances combine, and the dice decide. Stop every asteroid to win; the first one that gets through ends the game. Press Ctrl+C to quit at any time.
@@ -18,6 +18,8 @@ The project is in progress: for now, the game uses sample asteroids. It shows a 
 - [pytest](https://docs.pytest.org/) for tests
 - [Ruff](https://docs.astral.sh/ruff/) for lint and formatting
 - [mypy](https://mypy.readthedocs.io/) for type checking
+- [httpx](https://www.python-httpx.org/) to call the [NASA NeoWs API](https://api.nasa.gov/)
+- [python-dotenv](https://saurabh-kumar.com/python-dotenv/) to read the API key from `.env`
 
 ## Getting started
 
@@ -28,7 +30,9 @@ The project is in progress: for now, the game uses sample asteroids. It shows a 
    uv sync
    ```
 
-3. Activate the local commit-msg hook:
+3. Optional: get a free key at [api.nasa.gov](https://api.nasa.gov/), copy `.env.example` to `.env` and paste it there. Without a key the game uses `DEMO_KEY`, which allows only a few requests per hour.
+
+4. Activate the local commit-msg hook:
 
    ```
    git config core.hooksPath .githooks

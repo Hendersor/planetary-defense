@@ -14,6 +14,7 @@ This project follows the formato-estudio workflow. Load the `formato-estudio` sk
 - Lint and format: Ruff, a single fast tool for both.
 - Type checking: mypy in strict mode, which verifies the type hints.
 - HTTP client: httpx, added in block 5 to call the NASA NeoWs API.
+- Settings: python-dotenv, added in block 5 to read the NASA API key from `.env`.
 - Build: none, since this is a CLI that is not compiled. CI runs lint, type checking and tests.
 - Structure: `main.py` at the root is the entry point; the game lives in the `planetary_defense/` package, tests in `tests/`.
 
@@ -46,5 +47,8 @@ These rules apply from block 1 on, to every block and every review.
 | `exceptions.py` | The game's own errors | 4 |
 | `game.py` | Turn rules: launch the chosen defenses and roll the dice | 4 |
 | `console.py` | Terminal input and the game loop | 4 |
-| `nasa.py` | NASA API client | 5 |
+| `report.py` | Compose the radar report shown before the game | 5 |
+| `nasa.py` | NASA API client and feed parsing | 5 |
+| `sources.py` | The `AsteroidSource` protocol the game depends on | 5 |
+| `config.py` | Read settings such as the API key | 5 |
 | `storage.py` | Save and load the game | 6 |

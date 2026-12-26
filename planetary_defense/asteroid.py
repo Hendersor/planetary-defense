@@ -24,6 +24,7 @@ class Asteroid:
         miss_distance_km: float,
         is_hazardous: bool,
     ) -> None:
+        require_positive("Diameter", diameter_m)
         require_positive("Speed", speed_km_s)
         require_non_negative("Distance", miss_distance_km)
         self.name = name

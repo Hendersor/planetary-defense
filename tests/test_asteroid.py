@@ -1,6 +1,7 @@
 import pytest
 
 from planetary_defense.asteroid import Asteroid, AsteroidData
+from tests.factories import make_asteroid
 
 PEBBLE_DATA: AsteroidData = {
     "name": "Pebble",
@@ -37,6 +38,12 @@ def test_arrival_hours_uses_distance_and_speed() -> None:
 def test_speed_must_be_positive(speed_km_s: float) -> None:
     with pytest.raises(ValueError, match="Speed must be positive"):
         make_big_rock(speed_km_s=speed_km_s)
+
+
+@pytest.mark.parametrize("diameter_m", [0, -12.4])
+def test_diameter_must_be_positive(diameter_m: float) -> None:
+    with pytest.raises(ValueError, match="Diameter must be positive"):
+        make_asteroid(diameter_m=diameter_m)
 
 
 def test_distance_cannot_be_negative() -> None:

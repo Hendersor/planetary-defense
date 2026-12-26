@@ -13,3 +13,7 @@ class InvalidChoiceError(GameError):
     def __init__(self, choice: str) -> None:
         super().__init__(f"Invalid choice: {choice!r}")
         self.choice = choice
+
+
+class SourceUnavailableError(GameError):
+    pass
