@@ -1,6 +1,6 @@
 [project]
 name = "planetary-defense"
-version = "0.1.0"
+version = "1.0.0"
 description = "A terminal strategy game that defends Earth from real near-Earth asteroids"
 readme = "README.md"
 requires-python = ">=3.14"

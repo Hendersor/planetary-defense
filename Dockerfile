@@ -4,8 +4,6 @@ FROM python:3.14.11-slim
 
 LABEL org.opencontainers.image.source=https://github.com/Hendersor/planetary-defense
 
-COPY --from=uv /uv /bin/uv
-
 ENV PYTHONUNBUFFERED=1 \
     UV_NO_CACHE=1 \
     PATH="/app/.venv/bin:$PATH" \
@@ -14,7 +12,8 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev
+RUN --mount=from=uv,source=/uv,target=/bin/uv \
+    uv sync --locked --no-dev
 
 COPY main.py ./
 COPY planetary_defense/ planetary_defense/
