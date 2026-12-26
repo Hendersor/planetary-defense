@@ -124,3 +124,15 @@ def test_format_turn_result_shows_the_chance_and_the_outcome() -> None:
 def test_format_game_over_shows_the_budget_left_only_on_a_win() -> None:
     assert format_game_over(won=True, budget=150) == "Earth is safe. Budget left: 150"
     assert format_game_over(won=False, budget=150) == "Game over"
+
+
+def test_format_row_keeps_columns_aligned_for_long_real_names() -> None:
+    long_name = Asteroid(
+        name="101955 Bennu (1999 RQ36)",
+        diameter_m=TEST_ASTEROID.diameter_m,
+        speed_km_s=TEST_ASTEROID.speed_km_s,
+        miss_distance_km=TEST_ASTEROID.miss_distance_km,
+        is_hazardous=False,
+    )
+
+    assert len(format_row(1, long_name)) == len(format_row(1, TEST_ASTEROID))

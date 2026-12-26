@@ -42,3 +42,8 @@ SAMPLE_DEFENSES: list[Defense] = [
     Laser(name="Ray", cost=200, hours_needed=300),
     Impactor(name="Ram", cost=150, max_speed_km_s=10),
 ]
+
+
+class SampleSource:
+    def fetch(self) -> list[Asteroid]:
+        return list(SAMPLE_ASTEROIDS)

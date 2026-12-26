@@ -2,10 +2,17 @@ from collections.abc import Iterator
 
 import pytest
 
+from planetary_defense.asteroid import Asteroid
 from planetary_defense.base import Base
-from planetary_defense.console import parse_choices, play, play_threat
+from planetary_defense.console import (
+    load_asteroids,
+    parse_choices,
+    play,
+    play_threat,
+    start,
+)
 from planetary_defense.defenses import Defense, Missile
-from planetary_defense.exceptions import InvalidChoiceError
+from planetary_defense.exceptions import InvalidChoiceError, SourceUnavailableError
 from tests.factories import make_asteroid
 
 HIT_ROLL = 0.1
@@ -17,6 +24,19 @@ def make_arsenal() -> list[Defense]:
         Missile(name="Sparrow", cost=100, max_diameter_m=50),
         Missile(name="Condor", cost=300, max_diameter_m=50),
     ]
+
+
+class FixedSource:
+    def __init__(self, *asteroids: Asteroid) -> None:
+        self.asteroids = list(asteroids)
+
+    def fetch(self) -> list[Asteroid]:
+        return self.asteroids
+
+
+class BrokenSource:
+    def fetch(self) -> list[Asteroid]:
+        raise SourceUnavailableError("NASA answered with error 429")
 
 
 def type_answers(monkeypatch: pytest.MonkeyPatch, *answers: str) -> None:
@@ -95,7 +115,7 @@ def test_play_ends_at_the_first_miss(
 
 
 @pytest.mark.parametrize("quit_signal", [EOFError, KeyboardInterrupt])
-def test_play_says_goodbye_when_the_player_quits(
+def test_start_says_goodbye_when_the_player_quits(
     quit_signal: type[BaseException],
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
@@ -105,7 +125,7 @@ def test_play_says_goodbye_when_the_player_quits(
 
     monkeypatch.setattr("builtins.input", no_more_input)
 
-    play(Base(budget=300, arsenal=make_arsenal()), [make_asteroid()], lambda: HIT_ROLL)
+    start(FixedSource(make_asteroid()), FixedSource(), make_arsenal(), 300)
 
     output = capsys.readouterr().out
     assert output.rstrip().endswith("Mission aborted")
@@ -120,3 +140,54 @@ def test_play_without_threats_says_earth_is_safe(
     output = capsys.readouterr().out
     assert "No hazardous asteroids on the radar" in output
     assert "Earth is safe. Budget left" not in output
+
+
+def test_load_asteroids_uses_the_main_source_when_it_answers() -> None:
+    real = make_asteroid("Real")
+
+    assert load_asteroids(FixedSource(real), FixedSource()) == [real]
+
+
+def test_load_asteroids_falls_back_and_says_why(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    sample = make_asteroid("Sample")
+
+    assert load_asteroids(BrokenSource(), FixedSource(sample)) == [sample]
+    assert (
+        "NASA answered with error 429. Using the sample asteroids instead"
+        in capsys.readouterr().out
+    )
+
+
+def test_start_quits_quietly_while_looking_for_asteroids(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    class SlowSource:
+        def fetch(self) -> list[Asteroid]:
+            raise KeyboardInterrupt
+
+    start(SlowSource(), FixedSource(make_asteroid()), make_arsenal(), 300)
+
+    output = capsys.readouterr().out
+    assert output.rstrip().endswith("Mission aborted")
+    assert "radar online" not in output
+
+
+def test_start_shows_the_report_and_plays_the_threats(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    type_answers(monkeypatch, "1")
+
+    start(
+        FixedSource(make_asteroid("Only")),
+        FixedSource(),
+        make_arsenal(),
+        300,
+        lambda: HIT_ROLL,
+    )
+
+    output = capsys.readouterr().out
+    assert "radar online" in output
+    assert "Incoming: Only" in output
+    assert "Earth is safe. Budget left: 200" in output

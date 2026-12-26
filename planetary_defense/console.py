@@ -4,12 +4,30 @@ from planetary_defense.asteroid import Asteroid
 from planetary_defense.base import Base
 from planetary_defense.defenses import Defense
 from planetary_defense.display import format_game_over, format_menu, format_turn_result
-from planetary_defense.exceptions import GameError, InvalidChoiceError
+from planetary_defense.exceptions import (
+    GameError,
+    InvalidChoiceError,
+    SourceUnavailableError,
+)
 from planetary_defense.game import Roll, play_turn
+from planetary_defense.radar import find_threats
+from planetary_defense.report import build_report
+from planetary_defense.sources import AsteroidSource
 
 PROMPT = "Choose defenses (for example 1 3), or press Enter to launch none: "
 QUIT_MESSAGE = "\nMission aborted"
+LOADING_MESSAGE = "Looking for asteroids..."
+FALLBACK_MESSAGE = "Using the sample asteroids instead"
 NO_THREATS_MESSAGE = "No hazardous asteroids on the radar. Earth is safe for now"
+
+
+def load_asteroids(source: AsteroidSource, fallback: AsteroidSource) -> list[Asteroid]:
+    print(LOADING_MESSAGE)
+    try:
+        return source.fetch()
+    except SourceUnavailableError as error:
+        print(f"{error}. {FALLBACK_MESSAGE}")
+        return fallback.fetch()
 
 
 def parse_choices(text: str, arsenal: list[Defense]) -> list[Defense]:
@@ -39,13 +57,24 @@ def play_threats(base: Base, threats: list[Asteroid], roll: Roll) -> bool:
     return all(play_threat(base, asteroid, roll) for asteroid in threats)
 
 
-def play(base: Base, threats: list[Asteroid], roll: Roll = random.random) -> None:
+def play(base: Base, threats: list[Asteroid], roll: Roll) -> None:
     if not threats:
         print(NO_THREATS_MESSAGE)
         return
+    won = play_threats(base, threats, roll)
+    print(format_game_over(won=won, budget=base.budget))
+
+
+def start(
+    source: AsteroidSource,
+    fallback: AsteroidSource,
+    arsenal: list[Defense],
+    budget: int,
+    roll: Roll = random.random,
+) -> None:
     try:
-        won = play_threats(base, threats, roll)
+        asteroids = load_asteroids(source, fallback)
+        print(build_report(asteroids, arsenal))
+        play(Base(budget, arsenal), find_threats(asteroids), roll)
     except EOFError, KeyboardInterrupt:
         print(QUIT_MESSAGE)
-        return
-    print(format_game_over(won=won, budget=base.budget))

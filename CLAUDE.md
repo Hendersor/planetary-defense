@@ -48,5 +48,7 @@ These rules apply from block 1 on, to every block and every review.
 | `game.py` | Turn rules: launch the chosen defenses and roll the dice | 4 |
 | `console.py` | Terminal input and the game loop | 4 |
 | `report.py` | Compose the radar report shown before the game | 5 |
-| `nasa.py` | NASA API client | 5 |
+| `nasa.py` | NASA API client and feed parsing | 5 |
+| `sources.py` | The `AsteroidSource` protocol the game depends on | 5 |
+| `config.py` | Read settings such as the API key | 5 |
 | `storage.py` | Save and load the game | 6 |

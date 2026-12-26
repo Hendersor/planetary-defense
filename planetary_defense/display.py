@@ -3,7 +3,7 @@ from planetary_defense.base import Base
 from planetary_defense.defenses import Defense
 
 POSITION_WIDTH = 3
-NAME_WIDTH = 16
+NAME_WIDTH = 26
 NUMBER_WIDTH = 14
 
 
