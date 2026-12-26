@@ -9,7 +9,8 @@ The project is in progress. The game asks NASA for the asteroids that pass near 
 - Each hazardous asteroid is one turn, in order of arrival, up to five per game.
 - Your base starts with a budget of 600. Choose one or more defenses by number (for example `1 3`), or press Enter to launch none.
 - Each defense can be used every turn, once per turn, and is paid every time. A launch you cannot afford is refused.
-- The defenses' chances combine, and the dice decide. Stop every asteroid to win; the first one that gets through ends the game. Press Ctrl+C to quit at any time.
+- The defenses' chances combine, and the dice decide. Stop every asteroid to win; the first one that gets through ends the game.
+- Press Ctrl+C to quit at any time. Quitting during a game saves your budget and the threats left in `savegame.json`; the next time you run the game, it offers to continue.
 
 ## Stack
 

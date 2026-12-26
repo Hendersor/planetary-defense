@@ -1,8 +1,11 @@
+from pathlib import Path
+
 import pytest
 
 from main import main
 from planetary_defense.asteroid import Asteroid
 from planetary_defense.exceptions import SourceUnavailableError
+from planetary_defense.storage import GameStore
 
 
 class OfflineSource:
@@ -15,8 +18,9 @@ class OfflineSource:
 
 
 @pytest.fixture(autouse=True)
-def offline(monkeypatch: pytest.MonkeyPatch) -> None:
+def offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr("main.NasaSource", OfflineSource)
+    monkeypatch.setattr("main.GameStore", lambda: GameStore(tmp_path / "save.json"))
     monkeypatch.setattr("main.nasa_api_key", lambda: "TEST_KEY")
 
 

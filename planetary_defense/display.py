@@ -90,6 +90,10 @@ def format_turn_result(chance: float, stopped: bool) -> str:
     return f"Combined chance {chance:.0%}. {outcome}"
 
 
+def format_saved_game(budget: int, threats_left: int) -> str:
+    return f"Saved game found: budget {budget}, threats left: {threats_left}"
+
+
 def format_game_over(won: bool, budget: int) -> str:
     if won:
         return f"Earth is safe. Budget left: {budget}"

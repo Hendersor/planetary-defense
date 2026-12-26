@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -6,6 +7,7 @@ from planetary_defense.asteroid import Asteroid
 from planetary_defense.base import Base
 from planetary_defense.console import (
     load_asteroids,
+    offer_saved_game,
     parse_choices,
     play,
     play_threat,
@@ -13,6 +15,7 @@ from planetary_defense.console import (
 )
 from planetary_defense.defenses import Defense, Missile
 from planetary_defense.exceptions import InvalidChoiceError, SourceUnavailableError
+from planetary_defense.storage import GameStore, SavedGame
 from tests.factories import make_asteroid
 
 HIT_ROLL = 0.1
@@ -37,6 +40,11 @@ class FixedSource:
 class BrokenSource:
     def fetch(self) -> list[Asteroid]:
         raise SourceUnavailableError("NASA answered with error 429")
+
+
+@pytest.fixture
+def store(tmp_path: Path) -> GameStore:
+    return GameStore(tmp_path / "save.json")
 
 
 def type_answers(monkeypatch: pytest.MonkeyPatch, *answers: str) -> None:
@@ -91,23 +99,31 @@ def test_play_threat_asks_again_after_a_game_error(
 
 
 def test_play_wins_when_every_threat_is_stopped(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    store: GameStore,
 ) -> None:
     base = Base(budget=300, arsenal=make_arsenal())
     type_answers(monkeypatch, "1", "1")
 
-    play(base, [make_asteroid("First"), make_asteroid("Second")], lambda: HIT_ROLL)
+    threats = [make_asteroid("First"), make_asteroid("Second")]
+
+    play(base, threats, lambda: HIT_ROLL, store)
 
     assert "Earth is safe. Budget left: 100" in capsys.readouterr().out
 
 
 def test_play_ends_at_the_first_miss(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    store: GameStore,
 ) -> None:
     base = Base(budget=300, arsenal=make_arsenal())
     type_answers(monkeypatch, "1")
 
-    play(base, [make_asteroid("First"), make_asteroid("Second")], lambda: MISS_ROLL)
+    threats = [make_asteroid("First"), make_asteroid("Second")]
+
+    play(base, threats, lambda: MISS_ROLL, store)
 
     output = capsys.readouterr().out
     assert output.rstrip().endswith("Game over")
@@ -115,27 +131,42 @@ def test_play_ends_at_the_first_miss(
 
 
 @pytest.mark.parametrize("quit_signal", [EOFError, KeyboardInterrupt])
-def test_start_says_goodbye_when_the_player_quits(
+def test_quitting_mid_game_saves_the_budget_and_the_threats_left(
     quit_signal: type[BaseException],
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    store: GameStore,
 ) -> None:
-    def no_more_input(_prompt: str) -> str:
+    answers = iter(["1"])
+
+    def answer_then_quit(_prompt: str) -> str:
+        for answer in answers:
+            return answer
         raise quit_signal
 
-    monkeypatch.setattr("builtins.input", no_more_input)
+    monkeypatch.setattr("builtins.input", answer_then_quit)
+    first, second = make_asteroid("First"), make_asteroid("Second")
 
-    start(FixedSource(make_asteroid()), FixedSource(), make_arsenal(), 300)
+    start(
+        FixedSource(first, second),
+        FixedSource(),
+        make_arsenal(),
+        300,
+        store,
+        lambda: HIT_ROLL,
+    )
 
     output = capsys.readouterr().out
-    assert output.rstrip().endswith("Mission aborted")
+    assert "Mission aborted" in output
+    assert output.rstrip().endswith("Game saved. Run the game again to continue it")
     assert "Game over" not in output
+    assert store.load() == SavedGame(200, [second])
 
 
 def test_play_without_threats_says_earth_is_safe(
-    capsys: pytest.CaptureFixture[str],
+    capsys: pytest.CaptureFixture[str], store: GameStore
 ) -> None:
-    play(Base(budget=300, arsenal=make_arsenal()), [], lambda: HIT_ROLL)
+    play(Base(budget=300, arsenal=make_arsenal()), [], lambda: HIT_ROLL, store)
 
     output = capsys.readouterr().out
     assert "No hazardous asteroids on the radar" in output
@@ -161,21 +192,24 @@ def test_load_asteroids_falls_back_and_says_why(
 
 
 def test_start_quits_quietly_while_looking_for_asteroids(
-    capsys: pytest.CaptureFixture[str],
+    capsys: pytest.CaptureFixture[str], store: GameStore
 ) -> None:
     class SlowSource:
         def fetch(self) -> list[Asteroid]:
             raise KeyboardInterrupt
 
-    start(SlowSource(), FixedSource(make_asteroid()), make_arsenal(), 300)
+    start(SlowSource(), FixedSource(make_asteroid()), make_arsenal(), 300, store)
 
     output = capsys.readouterr().out
     assert output.rstrip().endswith("Mission aborted")
     assert "radar online" not in output
+    assert store.load() is None
 
 
 def test_start_shows_the_report_and_plays_the_threats(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    store: GameStore,
 ) -> None:
     type_answers(monkeypatch, "1")
 
@@ -184,6 +218,7 @@ def test_start_shows_the_report_and_plays_the_threats(
         FixedSource(),
         make_arsenal(),
         300,
+        store,
         lambda: HIT_ROLL,
     )
 
@@ -191,3 +226,114 @@ def test_start_shows_the_report_and_plays_the_threats(
     assert "radar online" in output
     assert "Incoming: Only" in output
     assert "Earth is safe. Budget left: 200" in output
+
+
+def test_start_continues_a_saved_game_without_asking_nasa(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    store: GameStore,
+) -> None:
+    store.save(SavedGame(250, [make_asteroid("Saved")]))
+    type_answers(monkeypatch, "y", "1")
+
+    start(BrokenSource(), FixedSource(), make_arsenal(), 300, store, lambda: HIT_ROLL)
+
+    output = capsys.readouterr().out
+    assert "Saved game found: budget 250, threats left: 1" in output
+    assert "Looking for asteroids" not in output
+    assert "Incoming: Saved" in output
+    assert "Earth is safe. Budget left: 150" in output
+    assert store.load() is None
+
+
+def test_start_can_drop_a_saved_game_and_begin_again(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    store: GameStore,
+) -> None:
+    store.save(SavedGame(250, [make_asteroid("Saved")]))
+    type_answers(monkeypatch, "n", "1")
+
+    start(
+        FixedSource(make_asteroid("Fresh")),
+        FixedSource(),
+        make_arsenal(),
+        300,
+        store,
+        lambda: HIT_ROLL,
+    )
+
+    output = capsys.readouterr().out
+    assert "Incoming: Fresh" in output
+    assert "Incoming: Saved" not in output
+    assert store.load() is None
+
+
+def test_start_ignores_a_damaged_save(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "save.json"
+    path.write_text("garbage", encoding="utf-8")
+    type_answers(monkeypatch, "1")
+
+    start(
+        FixedSource(make_asteroid("Fresh")),
+        FixedSource(),
+        make_arsenal(),
+        300,
+        GameStore(path),
+        lambda: HIT_ROLL,
+    )
+
+    output = capsys.readouterr().out
+    assert "The saved game could not be read. Starting a new game" in output
+    assert "Incoming: Fresh" in output
+    assert not path.exists()
+
+
+def test_a_save_that_fails_is_reported_without_crashing(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    def quit_now(_prompt: str) -> str:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("builtins.input", quit_now)
+    store = GameStore(tmp_path / "missing-folder" / "save.json")
+
+    play(
+        Base(budget=300, arsenal=make_arsenal()),
+        [make_asteroid()],
+        lambda: HIT_ROLL,
+        store,
+    )
+
+    output = capsys.readouterr().out
+    assert "Mission aborted" in output
+    assert output.rstrip().endswith("The game could not be saved")
+
+
+def test_only_yes_or_no_answers_the_saved_game_question(
+    monkeypatch: pytest.MonkeyPatch, store: GameStore
+) -> None:
+    store.save(SavedGame(250, [make_asteroid("Saved")]))
+    type_answers(monkeypatch, "", "yes", "1", "Y")
+
+    assert offer_saved_game(store) == SavedGame(250, [make_asteroid("Saved")])
+
+
+def test_quitting_at_the_saved_game_question_keeps_the_save(
+    monkeypatch: pytest.MonkeyPatch, store: GameStore
+) -> None:
+    def quit_now(_prompt: str) -> str:
+        raise KeyboardInterrupt
+
+    store.save(SavedGame(250, [make_asteroid("Saved")]))
+    monkeypatch.setattr("builtins.input", quit_now)
+
+    start(FixedSource(), FixedSource(), make_arsenal(), 300, store)
+
+    assert store.load() == SavedGame(250, [make_asteroid("Saved")])

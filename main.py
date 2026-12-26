@@ -6,10 +6,17 @@ from planetary_defense.sample_data import (
     STARTING_BUDGET,
     SampleSource,
 )
+from planetary_defense.storage import GameStore
 
 
 def main() -> None:
-    start(NasaSource(nasa_api_key()), SampleSource(), SAMPLE_DEFENSES, STARTING_BUDGET)
+    start(
+        NasaSource(nasa_api_key()),
+        SampleSource(),
+        SAMPLE_DEFENSES,
+        STARTING_BUDGET,
+        GameStore(),
+    )
 
 
 if __name__ == "__main__":
